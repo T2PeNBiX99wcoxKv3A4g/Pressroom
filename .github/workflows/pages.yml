@@ -38,7 +38,7 @@ jobs:
       # The demo site doubles as the documentation of the framework.
       - run: node cli/index.mjs build example
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v3
         with:
