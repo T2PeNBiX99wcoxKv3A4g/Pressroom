@@ -3,8 +3,6 @@
 A static site generator and documentation theme for React: **real HTML per page**, prefetched
 navigation, labels in JavaScript, and a preview picture drawn for every page.
 
-Live demo: <https://t2penbix99wcoxkv3a4g.github.io/Pressroom/>
-
 ```bash
 npm install @t2penbix99wcoxkv3a4g/pressroom react react-dom
 npx pressroom dev
