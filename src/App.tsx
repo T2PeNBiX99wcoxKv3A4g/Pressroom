@@ -1,6 +1,6 @@
 /** The shell every page shares: the bar, the progress line, the page itself and the footer. */
-import React, {useEffect} from "react";
-import {SiteProvider, useCopy, useRouter} from "./app/context";
+import React, {useEffect, useRef} from "react";
+import {SiteProvider, useCopy, useLanguage, useRouter, useSite} from "./app/context";
 import type {DocPage} from "./app/data";
 import {themeModule} from "./app/data";
 import {CustomPage} from "./pages/CustomPage";
@@ -22,10 +22,28 @@ function Page() {
 
 /** The site around the page: everything that does not change when the page does. */
 export function SiteShell() {
-    const {route, pending, navigate} = useRouter();
+    const {route, pending, navigate, prefetch} = useRouter();
     const copy = useCopy();
+    const site = useSite();
+    const {language} = useLanguage();
     const Layout = themeModule.Layout ?? React.Fragment;
     const theme = (copy.theme ?? {}) as Record<string, string>;
+    const enhanced = useRef(false);
+
+    // The site's own code gets one hook into the browser, after the first page is on screen.
+    useEffect(() => {
+        if (enhanced.current) return;
+        enhanced.current = true;
+
+        themeModule.enhance?.({
+            site,
+            labels: copy,
+            language,
+            path: route.kind === "redirect" || route.kind === "notfound" ? "/" : route.path,
+            navigate,
+            prefetch,
+        });
+    }, [copy, language, navigate, prefetch, route, site]);
 
     // A link written in Markdown has no React handler; this one press catches all of them.
     const intercept = (event: React.MouseEvent<HTMLDivElement>) => {

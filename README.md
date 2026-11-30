@@ -198,13 +198,31 @@ import Downloads from "./theme/Downloads.tsx";
 export default {
     // Routes at /<language>/<key>/; list the key in site.config.mjs `pages`.
     pages: {downloads: Downloads},
-    // Stylesheets added after the framework's own.
-    css: ["./theme/extra.css"],
     // Wraps the whole site.
     Layout: ({children}) => <div className="my-site">{children}</div>,
+    // Runs once in the browser, after the first page is on screen.
+    enhance: ({site, language, navigate, path}) => {
+        // A widget, analytics, a DOM tweak: the framework does not mind.
+    },
     // Runs after every navigation.
     onRouteChange: (path) => console.log(path),
+    // Stylesheets added as URLs, for files served from `public/` or another origin.
+    css: ["/extra.css"],
 };
+```
+
+Every `.css` file under `theme/` is imported by that module, so it is bundled with the site, hashed
+and applied after the framework's own sheet:
+
+```
+theme/custom.css        overrides and classes for the HTML written in a page
+theme/Downloads.tsx     a component used by `pages`
+```
+
+Pages may contain raw HTML. A class written there is styled by `theme/custom.css`:
+
+```markdown
+<div class="pill-row"><span class="badge">Stable</span></div>
 ```
 
 ## Client API

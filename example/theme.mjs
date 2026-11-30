@@ -1,11 +1,31 @@
 /**
- * The site's own theme file. It is optional: a project that only has Markdown does not need one. Here
- * it registers one extra page, which is how anything that is not Markdown becomes a route.
+ * The site's own theme file. It is optional: a project that only has Markdown does not need one.
+ *
+ * - `pages` registers a route per entry, at `/<language>/<key>/`.
+ * - `enhance` runs once in the browser, after the first page is on screen.
+ * - every `.css` file under `theme/` is bundled after the framework's own sheet.
  */
 import Downloads from "./theme/Downloads.tsx";
 
 export default {
     pages: {
         downloads: Downloads,
+    },
+
+    /** Anything the framework does not cover: a widget, analytics, a DOM tweak. */
+    enhance({path}) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pr-to-top";
+        button.title = "Back to top";
+        button.textContent = "↑";
+        button.addEventListener("click", () => window.scrollTo({top: 0, behavior: "smooth"}));
+        document.body.appendChild(button);
+
+        const update = () => button.classList.toggle("is-visible", window.scrollY > 480);
+        window.addEventListener("scroll", update, {passive: true});
+        update();
+
+        console.info(`pressroom: enhanced ${path}`);
     },
 };

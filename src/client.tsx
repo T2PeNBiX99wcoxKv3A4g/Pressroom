@@ -1,11 +1,12 @@
 /** The browser's entry: picks up the page the HTML already shows, then takes over. */
+import "./theme.css";
+
 import React from "react";
 import {createRoot, hydrateRoot} from "react-dom/client";
 
 import {SiteApp} from "./App";
 import {loadPage, themeModule} from "./app/data";
 import {parsePath} from "./app/router";
-import "./theme.css";
 
 const path = window.location.pathname;
 const route = parsePath(path);

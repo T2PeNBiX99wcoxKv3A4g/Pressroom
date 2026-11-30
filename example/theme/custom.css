@@ -1,0 +1,62 @@
+/*
+ * The site's own stylesheet. Every `.css` file under `theme/` is bundled after the framework's sheet,
+ * so this is where a project overrides it or styles the HTML it writes inside a page.
+ */
+
+/* An override: the active documentation entry gets a bar on its left edge. */
+.pr-sidebar__link.is-active {
+    box-shadow: inset 2px 0 0 var(--pr-accent);
+}
+
+/* Classes used from raw HTML in a page. */
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 14px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pr-accent) 12%, transparent);
+    color: var(--pr-text);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* The button the site adds with `enhance` in theme.mjs. */
+.pr-to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 50;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--pr-border-strong);
+    border-radius: 50%;
+    background: var(--pr-card);
+    color: var(--pr-text);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.pr-to-top.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.pr-to-top:hover {
+    background: color-mix(in srgb, var(--pr-accent) 18%, transparent);
+}

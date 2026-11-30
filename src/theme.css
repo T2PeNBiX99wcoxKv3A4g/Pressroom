@@ -151,13 +151,14 @@ h4 {
     backdrop-filter: blur(16px);
 }
 
+/* The bar spans the window, so the name sits at the left edge and the tools at the right one,
+   while the page itself keeps a readable measure in the middle. */
 .pr-header__inner {
     display: flex;
     align-items: center;
     gap: 18px;
-    max-width: var(--pr-width);
-    margin: 0 auto;
-    padding: 10px 32px;
+    width: 100%;
+    padding: 10px 24px;
 }
 
 .pr-brand {

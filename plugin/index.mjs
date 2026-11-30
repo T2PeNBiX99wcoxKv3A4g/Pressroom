@@ -1,6 +1,6 @@
 // The Vite plugin: it hands the browser the site's data through virtual modules, keeps Markdown out of
 // the client bundle, and answers page requests in dev with the shell the client hydrates.
-import {existsSync} from "node:fs";
+import {existsSync, readdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {join, resolve} from "node:path";
 
@@ -99,13 +99,31 @@ export function pageList(language) {
 `;
 }
 
+function styleFiles(directory) {
+    if (!existsSync(directory)) return [];
+
+    const found = [];
+    for (const entry of readdirSync(directory, {withFileTypes: true})) {
+        const path = join(directory, entry.name);
+        if (entry.isDirectory()) found.push(...styleFiles(path));
+        else if (entry.name.endsWith(".css")) found.push(path);
+    }
+
+    return found.sort();
+}
+
+/**
+ * The site's theme module. Every stylesheet under `<site>/theme/` is imported first, so a project can
+ * drop a `custom.css` beside its components and have it applied, bundled and hashed like the rest.
+ */
 function themeModule(root) {
     const file = join(root, "theme.mjs");
     const fallback = join(frameworkRoot, "src", "default-theme.mjs");
+    const styles = styleFiles(join(root, "theme"));
+    const imports = styles.map((style) => `import ${JSON.stringify(style.replace(/\\/g, "/"))};`).join("\n");
+    const source = (existsSync(file) ? file : fallback).replace(/\\/g, "/");
 
-    return existsSync(file)
-        ? `export {default} from ${JSON.stringify(file.replace(/\\/g, "/"))};`
-        : `export {default} from ${JSON.stringify(fallback.replace(/\\/g, "/"))};`;
+    return `${imports ? `${imports}\n` : ""}export {default} from ${JSON.stringify(source)};`;
 }
 
 /**

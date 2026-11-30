@@ -74,3 +74,22 @@ An image belongs in `public/`, and is written as a site path:
 ```
 
 ![The window](/icon.svg)
+
+## Your own HTML
+
+Raw HTML passes through untouched, and the classes it uses are styled by a stylesheet in `theme/`:
+
+```markdown
+<div class="pill-row">
+    <span class="badge">Stable</span>
+    <span class="badge">MIT</span>
+</div>
+```
+
+<div class="pill-row">
+    <span class="badge">Stable</span>
+    <span class="badge">MIT</span>
+</div>
+
+That is how a page gets a badge, a two-column layout or a table that needs a class: write the HTML in
+the Markdown and the rule in `theme/custom.css`.

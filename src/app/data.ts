@@ -89,10 +89,19 @@ export interface Labels {
 export interface ThemeModule {
     /** Extra routes: `/<language>/<key>/`, with a label in `copy.nav`. */
     pages?: Record<string, React.ComponentType<{language: string}>>;
-    /** Stylesheets the site adds after the framework's own. */
+    /** Stylesheets the site adds after the framework's own, as URLs (`public/` or a full URL). */
     css?: string[];
     /** Wraps the whole site, for a banner, analytics or a provider of the project's own. */
     Layout?: React.ComponentType<{children: React.ReactNode}>;
+    /** Runs once in the browser after the first page is on screen; the place for anything else. */
+    enhance?: (context: {
+        site: SiteConfig;
+        labels: Labels;
+        language: string;
+        path: string;
+        navigate: (href: string) => void;
+        prefetch: (href: string) => void;
+    }) => void;
     /** Runs on every route change, after the page is on screen. */
     onRouteChange?: (path: string) => void;
 }
