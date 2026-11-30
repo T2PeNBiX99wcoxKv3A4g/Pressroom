@@ -53,21 +53,11 @@ dist/en-US/docs/index.html       -> redirect to the first page
 dist/404.html
 dist/sitemap.xml
 dist/robots.txt
+dist/favicon.svg
+dist/favicon.png
+dist/apple-touch-icon.png
 dist/og/en-US/home.png
 dist/og/en-US/docs/Overview.png
-```
-
-## Old hash links
-
-A site that used to live at `/#/docs/Page` can keep its old links working with a few lines in
-`index.html`:
-
-```html
-<script>
-    if (location.hash.startsWith("#/docs/")) {
-        location.replace(`/en-US/docs/${location.hash.slice(7)}/`);
-    }
-</script>
 ```
 
 ## Caching

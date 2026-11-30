@@ -145,6 +145,7 @@ export async function loadSite(root = process.cwd()) {
                 outline: compiled.outline,
                 html: compiled.html,
                 text: compiled.text,
+                sections: compiled.sections,
                 file,
                 path: relative(root, file).split(sep).join("/"),
                 fallback: file === fallbackFile && id !== defaultLanguage,
@@ -185,20 +186,36 @@ export function routesOf(ctx) {
     return routes;
 }
 
-/** The shape the search dialog reads: title, address and the text of every page. */
+/** The shape the search dialog reads: one entry per page and one per section of it. */
 export function searchIndex(ctx) {
     const entries = [];
 
     for (const {id} of ctx.languages) {
         for (const page of docsOf(ctx, id)) {
+            const url = `/${id}/docs/${page.slug}/`;
+
             entries.push({
                 language: id,
-                title: page.title,
                 group: page.group,
-                url: `/${id}/docs/${page.slug}/`,
-                headings: page.headings.map((heading) => heading.text),
-                text: page.text || plainText(page.html, 0) || "",
+                page: page.title,
+                title: page.title,
+                url,
+                // The body starts with the H1, which would otherwise repeat the title in every snippet.
+                text: page.text.startsWith(page.title) ? page.text.slice(page.title.length).trim() : page.text,
+                level: "page",
             });
+
+            for (const section of page.sections ?? []) {
+                entries.push({
+                    language: id,
+                    group: page.group,
+                    page: page.title,
+                    title: section.title,
+                    url: `${url}#${section.id}`,
+                    text: section.text,
+                    level: "section",
+                });
+            }
         }
     }
 

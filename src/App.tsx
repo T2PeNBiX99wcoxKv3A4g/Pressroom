@@ -76,8 +76,11 @@ export function SiteShell() {
                 <a className="pr-skip" href="#content">{theme.skip ?? "Skip to content"}</a>
                 <div className="pr-progress" data-active={pending ? "true" : undefined}/>
                 <Header/>
-                <main className="pr-main" id="content">
-                    <Page/>
+                <main className="pr-main" id="content" data-pending={pending ? "true" : undefined}>
+                    {/* A new key remounts the page, which is what lets it fade in. */}
+                    <div className="pr-enter" key={route.kind === "redirect" || route.kind === "notfound" ? "not-found" : route.path}>
+                        <Page/>
+                    </div>
                 </main>
                 <Footer/>
             </div>

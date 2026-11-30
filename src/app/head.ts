@@ -120,6 +120,9 @@ export function renderHead(head: Head) {
         `<title>${escape(head.title)}</title>`,
         `<meta name="description" content="${escape(head.description)}"/>`,
         `<link rel="canonical" href="${escape(head.canonical)}"/>`,
+        `<link rel="icon" type="image/svg+xml" href="${escape(`${site.base}favicon.svg`)}"/>`,
+        `<link rel="icon" type="image/png" sizes="32x32" href="${escape(`${site.base}favicon.png`)}"/>`,
+        `<link rel="apple-touch-icon" sizes="180x180" href="${escape(`${site.base}apple-touch-icon.png`)}"/>`,
         ...head.alternates.map((entry) =>
             `<link rel="alternate" hreflang="${escape(entry.hreflang)}" href="${escape(entry.href)}"/>`),
         `<meta property="og:type" content="${head.type}"/>`,
@@ -163,6 +166,8 @@ export function applyHead(head: Head) {
         "[data-pressroom-head]",
         'link[rel="canonical"]',
         'link[rel="alternate"]',
+        'link[rel="icon"]',
+        'link[rel="apple-touch-icon"]',
         'meta[name="description"]',
         'meta[property^="og:"]',
         'meta[name^="twitter:"]',

@@ -5,6 +5,7 @@ import {fileURLToPath} from "node:url";
 import {join, resolve} from "node:path";
 
 import {loadSite, searchIndex} from "./site.mjs";
+import {faviconAssets} from "./favicon.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const frameworkRoot = resolve(here, "..");
@@ -18,6 +19,7 @@ const PAGE_PREFIX = "virtual:pressroom/page/";
 
 const RESOLVED = (id) => `\0${id}`;
 const PAGE_OF = (language, slug) => `${PAGE_PREFIX}${encodeURIComponent(language)}/${encodeURIComponent(slug)}`;
+const faviconNames = new Set(["favicon.svg", "favicon.png", "apple-touch-icon.png"]);
 
 /** Values that cannot travel to the browser (an `og.template` function) are dropped, not stringified. */
 function serialise(value) {
@@ -114,6 +116,7 @@ export function pressroom(options = {}) {
     const root = resolve(options.root ?? process.cwd());
     let context = options.context ?? null;
     let dirty = context === null;
+    let iconCache = null;
 
     async function ctx() {
         if (dirty || !context) {
@@ -187,6 +190,28 @@ export function pressroom(options = {}) {
                 const url = request.url ?? "/";
                 const accept = request.headers.accept ?? "";
                 const path = url.split("?")[0];
+
+                // The tab icon is made at build time; in dev it is made the first time it is asked for.
+                const relative = path.startsWith(context?.site?.base ?? "/")
+                    ? path.slice((context?.site?.base ?? "/").length)
+                    : "";
+
+                if (request.method === "GET" && faviconNames.has(relative)) {
+                    try {
+                        const site = (await ctx()).site;
+                        iconCache ??= await faviconAssets({site, publicDir: join(root, "public")});
+                        const data = iconCache.get(relative);
+
+                        if (data) {
+                            const type = relative.endsWith(".svg") ? "image/svg+xml" : "image/png";
+                            response.writeHead(200, {"content-type": type, "cache-control": "no-cache"});
+                            response.end(data);
+                            return;
+                        }
+                    } catch {
+                        // Fall through: a missing icon must not take the dev server with it.
+                    }
+                }
 
                 if (request.method !== "GET" || !accept.includes("text/html")) return next();
                 if (path.includes(".") && !path.endsWith("/")) return next();

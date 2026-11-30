@@ -8,6 +8,7 @@ import {createServer, build as viteBuild} from "vite";
 import react from "@vitejs/plugin-react";
 
 import {pressroom} from "../plugin/index.mjs";
+import {writeFavicons} from "../plugin/favicon.mjs";
 import {copyPreview, previewPath, renderPreview} from "../plugin/og.mjs";
 import {docsOf, loadSite, routesOf} from "../plugin/site.mjs";
 
@@ -96,6 +97,8 @@ export async function build({root, outDir}) {
     if (!existsSync(join(root, "public", "robots.txt"))) {
         writeFileSync(join(target, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url.replace(/\/$/, "")}${site.base}sitemap.xml\n`, "utf8");
     }
+
+    await writeFavicons({site, publicDir: join(root, "public"), outDir: target});
 
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
     console.log(`pressroom: ${written} page(s), ${drawn} preview image(s) in ${seconds}s -> ${target}`);

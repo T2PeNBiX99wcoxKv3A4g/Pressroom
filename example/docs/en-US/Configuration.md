@@ -17,6 +17,7 @@ with Node before Vite does anything.
 | `url` | The published address. The path becomes the base: `/MyApp/`. |
 | `base` | Overrides the base without changing the address. |
 | `icon` | `./icon.svg` from `public/`, used in the bar and in preview pictures. |
+| `favicon` | The tab icon; defaults to `icon`, and the build writes the three files. |
 | `repository` | The GitHub link in the bar. |
 | `releases` | Where Download points; defaults to the latest release. |
 | `latestRelease` | A different API endpoint for the version badge. |

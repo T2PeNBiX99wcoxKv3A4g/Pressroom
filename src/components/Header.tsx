@@ -1,5 +1,5 @@
 /** The top bar: brand, navigation, and the tools (search, language, appearance, menu). */
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {useCopy, useLanguage, useRouter, useSite} from "../app/context";
 import {useVersion} from "../app/version";
 import {docPath, homePath, pagePath, withBase} from "../app/router";
@@ -30,6 +30,19 @@ export function Header() {
     const nav = (copy.nav ?? {}) as Record<string, string>;
     const theme = (copy.theme ?? {}) as Record<string, string>;
     const first = docs[language]?.[0] ?? null;
+
+    // The keyboard shortcut the button advertises; Ctrl+Cmd+K opens it from anywhere on the page.
+    useEffect(() => {
+        const onKey = (event: KeyboardEvent) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                setSearch((open) => !open);
+            }
+        };
+
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, []);
 
     const flip = () => {
         const next = appearance === "dark" ? "light" : "dark";

@@ -68,7 +68,7 @@ export function HomePage() {
     useEffect(() => setPlatform(detectPlatform()), []);
 
     return (
-        <>
+        <div className="pr-home">
             <section className="pr-hero">
                 {site.icon && <img className="pr-hero__icon" src={`${site.base}${site.icon.replace(/^\.?\//, "")}`} alt=""/>}
                 <h1>{site.name}</h1>
@@ -196,6 +196,6 @@ export function HomePage() {
                     </aside>
                 </section>
             )}
-        </>
+        </div>
     );
 }

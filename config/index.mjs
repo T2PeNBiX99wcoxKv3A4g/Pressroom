@@ -130,8 +130,8 @@ export const presets = palettes;
 const defaultTheme = {
     preset: "midnight",
     radius: 12,
-    width: 1100,
-    sidebar: 220,
+    width: 1440,
+    sidebar: 250,
     font: "\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans\", Arial",
     fontMono: "\"JetBrains Mono\", ui-monospace, \"Cascadia Mono\", Consolas, \"SFMono-Regular\", Menlo, monospace",
     code: {dark: "github-dark-default", light: "github-light-default"},
@@ -171,6 +171,7 @@ export function defineSite(site = {}) {
         url,
         base: site.base ?? baseOf(url),
         icon: site.icon ?? "",
+        favicon: site.favicon ?? "",
         repository: site.repository ?? "",
         releases: site.releases ?? (site.repository ? `${site.repository.replace(/\/$/, "")}/releases/latest` : ""),
         latestRelease: site.latestRelease ?? "",

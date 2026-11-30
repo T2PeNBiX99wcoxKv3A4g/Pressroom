@@ -132,7 +132,8 @@ dist/assets/*                        content-hashed JavaScript and CSS
 | `description` | `tagline` | What a search result and a link preview say |
 | `url` | `""` | The published address; its path is the base |
 | `base` | from `url` | Overrides the base (`/MyApp/`) |
-| `icon` | `""` | `./icon.svg` from `public/`; used in the bar and in previews |
+| `icon` | `""` | `./icon.svg` from `public/`; used in the bar, the tab and preview pictures |
+| `favicon` | `icon` | The tab icon; the build writes an SVG, a 32px PNG and a 180px touch icon |
 | `repository` | `""` | The GitHub link, and where the version badge reads |
 | `releases` | `<repository>/releases/latest` | Where Download points |
 | `languages` | every file in `i18n/` | Language ids, in the picker's order |
@@ -248,6 +249,10 @@ og: {
 
 Pictures are cached by their content in `.pressroom/og/`, so a rebuild redraws only what changed, and
 `pressroom og` redraws them without rebuilding the site.
+
+The tab icon is made the same way: `favicon.svg`, a 32px `favicon.png` and a 180px
+`apple-touch-icon.png` are drawn from `icon` (or from `favicon` when set), and the head links all
+three. A project with no picture at all gets its initial on the theme's accent.
 
 ## Deploying
 

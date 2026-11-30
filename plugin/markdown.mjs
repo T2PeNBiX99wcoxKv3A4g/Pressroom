@@ -208,6 +208,37 @@ function highlightSync(source, language, options) {
 }
 
 /**
+ * The page cut at its `##` and `###` headings, with the text under each one. The search dialog shows
+ * a section at a time, which is what a reader is looking for more often than a whole page.
+ */
+export function sectionsOf(markdown) {
+    const sections = [];
+    let current = null;
+    let fence = false;
+
+    for (const line of markdown.split(/\r?\n/)) {
+        if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+
+        const heading = fence ? null : /^(#{2,3})\s+(.+)$/.exec(line);
+        if (heading) {
+            if (current) sections.push(current);
+            current = {title: heading[2].replace(/[*_`~[\]]/g, "").trim(), lines: []};
+            continue;
+        }
+
+        // Text before the first heading belongs to the page, which has its own entry.
+        if (current) current.lines.push(line);
+    }
+
+    if (current) sections.push(current);
+
+    return sections.map((section) => ({
+        title: section.title,
+        text: plainText(section.lines.join("\n"), 0).trim(),
+    }));
+}
+
+/**
  * Compiles one Markdown file: frontmatter, links, headings, code, the title and the description.
  * `known` is the set of page slugs, so a link to a page nobody defined fails the build.
  */
@@ -249,6 +280,11 @@ export async function compile({source, file, language, resolve, known, code, ext
             "no page with that slug is listed in site.config.mjs.");
     }
 
+    // The renderer assigns the heading ids, so the sections take theirs in the same order.
+    const sections = sectionsOf(body)
+        .map((section, index) => ({id: renderer.headings[index]?.id ?? "", ...section}))
+        .filter((section) => section.id && section.text);
+
     return {
         title,
         description,
@@ -257,6 +293,7 @@ export async function compile({source, file, language, resolve, known, code, ext
         lastUpdated: data.lastUpdated === false ? null : undefined,
         html,
         text: plainText(body, 1200),
+        sections,
         frontmatter: data,
     };
 }

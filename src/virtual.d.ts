@@ -25,11 +25,12 @@ declare module "virtual:pressroom/theme" {
 declare module "virtual:pressroom/search" {
     export interface SearchEntry {
         language: string;
-        title: string;
         group: string;
+        page: string;
+        title: string;
         url: string;
-        headings: string[];
         text: string;
+        level: "page" | "section";
     }
 
     export const index: SearchEntry[];

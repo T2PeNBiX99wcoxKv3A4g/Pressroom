@@ -23,6 +23,8 @@ export interface SiteConfig {
     url: string;
     base: string;
     icon: string;
+    /** The tab icon; defaults to `icon`, and is produced by the build when neither exists. */
+    favicon?: string;
     repository: string;
     releases: string;
     latestRelease: string;
