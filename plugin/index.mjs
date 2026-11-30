@@ -1,0 +1,245 @@
+// The Vite plugin: it hands the browser the site's data through virtual modules, keeps Markdown out of
+// the client bundle, and answers page requests in dev with the shell the client hydrates.
+import {existsSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {join, resolve} from "node:path";
+
+import {loadSite, searchIndex} from "./site.mjs";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const frameworkRoot = resolve(here, "..");
+const clientEntry = join(frameworkRoot, "src", "client.tsx");
+const PACKAGE = "@t2penbix99wcoxkv3a4g/pressroom";
+
+export const SITE_ID = "virtual:pressroom/site";
+export const THEME_ID = "virtual:pressroom/theme";
+export const SEARCH_ID = "virtual:pressroom/search";
+const PAGE_PREFIX = "virtual:pressroom/page/";
+
+const RESOLVED = (id) => `\0${id}`;
+const PAGE_OF = (language, slug) => `${PAGE_PREFIX}${encodeURIComponent(language)}/${encodeURIComponent(slug)}`;
+
+/** Values that cannot travel to the browser (an `og.template` function) are dropped, not stringified. */
+function serialise(value) {
+    return JSON.stringify(value, (_, item) => (typeof item === "function" ? undefined : item));
+}
+
+function pageModule(page) {
+    return `export default ${serialise({
+        slug: page.slug,
+        group: page.group,
+        title: page.title,
+        description: page.description,
+        headings: page.headings,
+        outline: page.outline,
+        html: page.html,
+        path: page.path,
+        remote: page.remote,
+        lastUpdated: page.lastUpdated,
+        fallback: page.fallback,
+    })};`;
+}
+
+function siteModule(ctx) {
+    const site = {...ctx.site};
+    delete site.theme; // the theme is handled below, functions and all
+    delete site.og;
+
+    const meta = Object.fromEntries(
+        Object.entries(ctx.pages).map(([language, pages]) => [
+            language,
+            pages.map((page) => ({
+                slug: page.slug,
+                group: page.group,
+                title: page.title,
+                description: page.description,
+                outline: page.outline,
+                lastUpdated: page.lastUpdated,
+                fallback: page.fallback,
+            })),
+        ]),
+    );
+
+    const loaders = Object.entries(ctx.pages)
+        .map(([language, pages]) => {
+            const entries = pages
+                .map((page) => `        ${JSON.stringify(page.slug)}: () => import(${JSON.stringify(PAGE_OF(language, page.slug))})`)
+                .join(",\n");
+
+            return `    ${JSON.stringify(language)}: {\n${entries}\n    }`;
+        })
+        .join(",\n");
+
+    return `export const site = ${serialise(site)};
+export const theme = ${serialise(ctx.site.theme)};
+export const languages = ${serialise(ctx.languages)};
+export const copy = ${serialise(ctx.labels)};
+export const defaultLanguage = ${JSON.stringify(ctx.defaultLanguage)};
+export const groups = ${serialise(ctx.groups)};
+export const base = ${JSON.stringify(ctx.site.base)};
+export const docs = ${serialise(meta)};
+export const extraPages = ${serialise(ctx.site.pages)};
+export const previews = ${JSON.stringify(true)};
+
+const loaders = {
+${loaders}
+};
+
+/** One page of documentation, loaded as its own chunk so navigation never waits for the whole site. */
+export function loadPage(language, slug) {
+    return loaders[language]?.[slug]?.() ?? Promise.resolve(null);
+}
+
+/** Every page of a language, in sidebar order, with its neighbours for the previous/next links. */
+export function pageList(language) {
+    return docs[language] ?? docs[${JSON.stringify(ctx.defaultLanguage)}] ?? [];
+}
+`;
+}
+
+function themeModule(root) {
+    const file = join(root, "theme.mjs");
+    const fallback = join(frameworkRoot, "src", "default-theme.mjs");
+
+    return existsSync(file)
+        ? `export {default} from ${JSON.stringify(file.replace(/\\/g, "/"))};`
+        : `export {default} from ${JSON.stringify(fallback.replace(/\\/g, "/"))};`;
+}
+
+/**
+ * The plugin a site installs. `root` is the folder holding `site.config.mjs`; everything else,
+ * including the preview images and the page list, comes from that file.
+ */
+export function pressroom(options = {}) {
+    const root = resolve(options.root ?? process.cwd());
+    let context = options.context ?? null;
+    let dirty = context === null;
+
+    async function ctx() {
+        if (dirty || !context) {
+            context = await loadSite(root);
+            dirty = false;
+        }
+
+        return context;
+    }
+
+    return {
+        name: "pressroom",
+        enforce: "pre",
+
+        async config() {
+            const site = (await ctx()).site;
+
+            return {
+                root,
+                base: site.base,
+                appType: "custom",
+                publicDir: join(root, "public"),
+                server: {fs: {allow: [root, frameworkRoot]}},
+                // One React, even when the framework sits beside the site as a linked folder.
+                resolve: {dedupe: ["react", "react-dom"]},
+                optimizeDeps: {exclude: [PACKAGE]},
+                build: {
+                    outDir: options.outDir ?? join(root, "dist"),
+                    emptyOutDir: true,
+                    manifest: true,
+                    assetsDir: "assets",
+                    rollupOptions: {input: clientEntry},
+                },
+            };
+        },
+
+        resolveId(id) {
+            if (id === SITE_ID || id === THEME_ID || id === SEARCH_ID || id.startsWith(PAGE_PREFIX)) {
+                return RESOLVED(id);
+            }
+
+            return null;
+        },
+
+        async load(id) {
+            if (!id.startsWith("\0virtual:pressroom/")) return null;
+
+            const virtual = id.slice(1);
+
+            if (virtual === SITE_ID) return siteModule(await ctx());
+            if (virtual === THEME_ID) return themeModule(root);
+
+            if (virtual === SEARCH_ID) {
+                return `export const index = ${serialise(searchIndex(await ctx()))};`;
+            }
+
+            if (virtual.startsWith(PAGE_PREFIX)) {
+                const [language, slug] = virtual.slice(PAGE_PREFIX.length).split("/");
+                const page = (await ctx()).pages[decodeURIComponent(language)]
+                    ?.find((entry) => entry.slug === decodeURIComponent(slug));
+
+                if (!page) return `export default null;`;
+                return pageModule(page);
+            }
+
+            return null;
+        },
+
+        configureServer(server) {
+            server.middlewares.use(async (request, response, next) => {
+                const url = request.url ?? "/";
+                const accept = request.headers.accept ?? "";
+                const path = url.split("?")[0];
+
+                if (request.method !== "GET" || !accept.includes("text/html")) return next();
+                if (path.includes(".") && !path.endsWith("/")) return next();
+
+                try {
+                    const html = await server.transformIndexHtml(url, devShell(clientEntry));
+                    response.statusCode = 200;
+                    response.setHeader("content-type", "text/html; charset=utf-8");
+                    response.end(html);
+                } catch (error) {
+                    next(error);
+                }
+            });
+        },
+
+        async handleHotUpdate({file, server, modules}) {
+            const watched = [join(root, "site.config.mjs"), join(root, "i18n"), join(root, "docs"), join(root, "theme.mjs")];
+
+            if (!watched.some((entry) => file === entry || file.startsWith(entry))) return modules;
+
+            dirty = true;
+            if (options.context) context = null;
+
+            for (const virtual of [SITE_ID, THEME_ID, SEARCH_ID]) {
+                const module = server.moduleGraph.getModuleById(RESOLVED(virtual));
+                if (module) server.moduleGraph.invalidateModule(module);
+            }
+
+            for (const module of server.moduleGraph.idToModuleMap.values()) {
+                if (module.id?.startsWith(`\0${PAGE_PREFIX}`)) server.moduleGraph.invalidateModule(module);
+            }
+
+            server.ws.send({type: "full-reload"});
+            return [];
+        },
+    };
+}
+
+/** `/@fs/` keeps the client entry outside the site folder reachable by the dev server. */
+export function devShell(entry = clientEntry) {
+    const source = `/@fs/${entry.replace(/\\/g, "/")}`;
+
+    return `<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Pressroom</title>
+    <script type="module" src="${source}"></script>
+</head>
+<body>
+<div id="root"></div>
+</body>
+</html>
+`;
+}

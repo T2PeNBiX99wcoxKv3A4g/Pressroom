@@ -1,0 +1,16 @@
+{
+  "name": "pressroom-example",
+  "private": true,
+  "type": "module",
+  "description": "The demo site Pressroom is tested with.",
+  "scripts": {
+    "dev": "pressroom dev",
+    "build": "pressroom build",
+    "preview": "pressroom preview"
+  },
+  "dependencies": {
+    "@t2penbix99wcoxkv3a4g/pressroom": "file:..",
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

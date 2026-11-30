@@ -1,0 +1,70 @@
+{
+  "name": "@t2penbix99wcoxkv3a4g/pressroom",
+  "version": "0.1.0",
+  "description": "A static site generator and documentation theme for React: real HTML per page, prefetched navigation, JavaScript labels and generated preview images.",
+  "keywords": [
+    "documentation",
+    "static-site",
+    "ssg",
+    "react",
+    "vite",
+    "i18n"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://t2penbix99wcoxkv3a4g.github.io/Pressroom/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom.git"
+  },
+  "bin": {
+    "pressroom": "./cli/index.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./config/index.d.mts",
+      "default": "./config/index.mjs"
+    },
+    "./client": {
+      "types": "./src/index.tsx",
+      "default": "./src/index.tsx"
+    },
+    "./plugin": "./plugin/index.mjs",
+    "./cli": "./cli/index.mjs",
+    "./theme.css": "./src/theme.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cli",
+    "config",
+    "plugin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "node cli/index.mjs dev example",
+    "build": "node cli/index.mjs build example",
+    "preview": "node cli/index.mjs preview example",
+    "og": "node cli/index.mjs og example"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "marked": "^18.4.0",
+    "sharp": "^0.35.6",
+    "shiki": "^4.6.0",
+    "vite": "^8.4.0"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^7"
+  }
+}

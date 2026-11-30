@@ -1,0 +1,128 @@
+/** The top bar: brand, navigation, and the tools (search, language, appearance, menu). */
+import React, {useState} from "react";
+import {useCopy, useLanguage, useRouter, useSite} from "../app/context";
+import {useVersion} from "../app/version";
+import {docPath, homePath, pagePath, withBase} from "../app/router";
+import {BookIcon, CodeIcon, GitHubIcon, GlobeIcon, HomeIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon} from "./icons";
+import {Link} from "./Link";
+import {SearchDialog} from "./Search";
+
+/** Remembered choice wins; otherwise the browser's preference, then the site's own default. */
+function initialTheme(fallback: string) {
+    if (typeof window === "undefined") return fallback;
+
+    const stored = window.localStorage.getItem("pressroom.appearance");
+    if (stored === "light" || stored === "dark") return stored;
+
+    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : fallback;
+}
+
+export function Header() {
+    const site = useSite();
+    const copy = useCopy();
+    const {language, languages, setLanguage} = useLanguage();
+    const {route, docs, navigate} = useRouter();
+    const version = useVersion();
+    const [menu, setMenu] = useState(false);
+    const [search, setSearch] = useState(false);
+    const [appearance, setAppearance] = useState(() => initialTheme(site.appearance === "light" ? "light" : "dark"));
+
+    const nav = (copy.nav ?? {}) as Record<string, string>;
+    const theme = (copy.theme ?? {}) as Record<string, string>;
+    const first = docs[language]?.[0] ?? null;
+
+    const flip = () => {
+        const next = appearance === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        window.localStorage.setItem("pressroom.appearance", next);
+        setAppearance(next);
+    };
+
+    return (
+        <header className="pr-header">
+            <div className="pr-header__inner">
+                <div className="pr-brand">
+                    <Link className="pr-brand__link" href={withBase(homePath(language))}>
+                        {site.icon && <img className="pr-brand__icon" src={`${site.base}${site.icon.replace(/^\.?\//, "")}`} alt=""/>}
+                        <span>{site.name}</span>
+                    </Link>
+                    {version && (
+                        <a className="pr-version" href={site.releases} target="_blank" rel="noreferrer" title={`${nav.version ?? "Version"} ${version}`}>
+                            v{version}
+                        </a>
+                    )}
+                </div>
+
+                <nav className={menu ? "pr-nav is-open" : "pr-nav"}>
+                    <Link className={route.kind === "home" ? "pr-nav__link is-active" : "pr-nav__link"} href={withBase(homePath(language))}>
+                        <HomeIcon/>{nav.home ?? "Home"}
+                    </Link>
+
+                    {first && (
+                        <Link className={route.kind === "doc" ? "pr-nav__link is-active" : "pr-nav__link"}
+                              href={withBase(docPath(language, first.slug))}>
+                            <BookIcon/>{nav.docs ?? "Documentation"}
+                        </Link>
+                    )}
+
+                    {site.pages.map((entry) => (
+                        <Link
+                            className={route.kind === "page" && route.key === entry.key ? "pr-nav__link is-active" : "pr-nav__link"}
+                            href={withBase(pagePath(language, entry.key))}
+                            key={entry.key}
+                        >
+                            <CodeIcon/>{nav[entry.key] ?? entry.key}
+                        </Link>
+                    ))}
+
+                    {site.extraNav.map((entry) => (
+                        <a className="pr-nav__link" href={entry.href} key={entry.key} target="_blank" rel="noreferrer">
+                            <CodeIcon/>{nav[entry.key] ?? entry.key}
+                        </a>
+                    ))}
+
+                    {site.repository && (
+                        <a className="pr-nav__link" href={site.repository} target="_blank" rel="noreferrer">
+                            <GitHubIcon/>GitHub
+                        </a>
+                    )}
+                </nav>
+
+                <div className="pr-tools">
+                    {site.search && (
+                        <button className="pr-tool" type="button" onClick={() => setSearch(true)} title={theme.search ?? "Search"}>
+                            <SearchIcon/>
+                            <span className="pr-tool__key">Ctrl K</span>
+                        </button>
+                    )}
+
+                    {languages.length > 1 && (
+                        <label className="pr-tool pr-tool--select" title={theme.language ?? "Language"}>
+                            <GlobeIcon/>
+                            <select
+                                aria-label={theme.language ?? "Language"}
+                                value={language}
+                                onChange={(event) => setLanguage(event.target.value)}
+                            >
+                                {languages.map((entry) => <option value={entry.id} key={entry.id}>{entry.label}</option>)}
+                            </select>
+                        </label>
+                    )}
+
+                    <button className="pr-tool" type="button" onClick={flip} title={theme.appearance ?? "Appearance"}>
+                        {appearance === "dark" ? <SunIcon/> : <MoonIcon/>}
+                    </button>
+
+                    <button className="pr-tool pr-burger" type="button" onClick={() => setMenu(!menu)} aria-label={theme.menu ?? "Menu"}>
+                        <MenuIcon/>
+                    </button>
+                </div>
+            </div>
+
+            {search && <SearchDialog onClose={() => setSearch(false)} onOpenPage={(href) => {
+                setSearch(false);
+                navigate(href);
+            }}/>}
+        </header>
+    );
+}

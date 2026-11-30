@@ -1,0 +1,50 @@
+/** The end of a page: when it changed, how to fix it, and the two pages either side. */
+import React from "react";
+import {useCopy, useDoc, useLanguage, useSite} from "../app/context";
+import {docPath, neighbours as findNeighbours, withBase} from "../app/router";
+import {ArrowIcon, ExternalIcon} from "./icons";
+import {Link} from "./Link";
+
+export function Pager() {
+    const site = useSite();
+    const copy = useCopy();
+    const page = useDoc();
+    const {language} = useLanguage();
+    const theme = (copy.theme ?? {}) as Record<string, string>;
+
+    if (!page) return null;
+
+    const {previous, next} = findNeighbours(language, page.slug);
+    const edit = site.editLink?.pattern.replace(":path", page.path ?? `docs/${language}/${page.slug}.md`);
+
+    return (
+        <footer className="pr-pager">
+            {(page.lastUpdated || edit) && (
+                <div className="pr-pager__meta">
+                    {page.lastUpdated && <span>{theme.lastUpdated ?? "Last updated"} {page.lastUpdated}</span>}
+                    {edit && (
+                        <a href={edit} target="_blank" rel="noreferrer">
+                            {site.editLink?.text ?? theme.editLink ?? "Edit this page"}<ExternalIcon/>
+                        </a>
+                    )}
+                </div>
+            )}
+
+            <div className="pr-pager__links">
+                {previous ? (
+                    <Link className="pr-pager__link pr-pager__link--previous" href={withBase(docPath(language, previous.slug))}>
+                        <span>{theme.previous ?? "Previous"}</span>
+                        <strong><ArrowIcon direction="left"/>{previous.title}</strong>
+                    </Link>
+                ) : <span/>}
+
+                {next && (
+                    <Link className="pr-pager__link pr-pager__link--next" href={withBase(docPath(language, next.slug))}>
+                        <span>{theme.next ?? "Next"}</span>
+                        <strong>{next.title}<ArrowIcon/></strong>
+                    </Link>
+                )}
+            </div>
+        </footer>
+    );
+}

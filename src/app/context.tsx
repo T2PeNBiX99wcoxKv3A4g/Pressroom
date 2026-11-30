@@ -1,0 +1,212 @@
+/** The site's state in the browser: which page is open, in which language, and how to move. */
+import React, {createContext, useCallback, useContext, useEffect, useMemo, useState} from "react";
+
+import {applyHead, buildHead} from "./head";
+import {
+    base,
+    copy,
+    defaultLanguage,
+    docs,
+    languages,
+    loadPage,
+    site,
+    theme,
+    themeModule,
+} from "./data";
+import type {DocPage, Labels, SiteConfig, SiteTheme} from "./data";
+import {groupLabel, neighbours, parsePath, registerPageKeys, translate, withBase, type Route} from "./router";
+
+registerPageKeys(Object.keys(themeModule.pages ?? {}));
+
+/** Pages already fetched, so a second visit paints at once. */
+const loaded = new Map<string, Promise<DocPage | null>>();
+
+function remember(language: string, slug: string) {
+    const key = `${language}/${slug}`;
+    let entry = loaded.get(key);
+
+    if (!entry) {
+        entry = loadPage(language, slug).then((module) => module?.default ?? null);
+        loaded.set(key, entry);
+    }
+
+    return entry;
+}
+
+export interface RouterApi {
+    route: Route;
+    page: DocPage | null;
+    pending: boolean;
+    navigate: (href: string, options?: {replace?: boolean}) => void;
+    prefetch: (href: string) => void;
+    setLanguage: (language: string) => void;
+    /** The pages of every language, by language id. */
+    docs: typeof docs;
+    languages: typeof languages;
+    base: string;
+    groupLabel: (group: string) => string;
+}
+
+interface SiteValue extends RouterApi {
+    language: string;
+    labels: Labels;
+    config: SiteConfig;
+    tokens: SiteTheme;
+    neighbours: (slug: string) => {previous: {slug: string; title: string} | null; next: {slug: string; title: string} | null};
+    headCollector: {current: Record<string, unknown>};
+}
+
+const SiteContext = createContext<SiteValue | null>(null);
+
+function languageOf(route: Route) {
+    return route.kind === "home" || route.kind === "doc" || route.kind === "page"
+        ? route.language
+        : defaultLanguage;
+}
+
+export interface ProviderProps {
+    initialPath: string;
+    initialPage?: DocPage | null;
+    initialRoute?: Route;
+    headCollector?: {current: Record<string, unknown>};
+    children: React.ReactNode;
+}
+
+/**
+ * Owns the open page. The server renders one of these per request; the browser keeps the same one
+ * alive and swaps its contents, which is what makes a navigation feel like nothing reloaded.
+ */
+export function SiteProvider({initialPath, initialPage, initialRoute, headCollector, children}: ProviderProps) {
+    const [route, setRoute] = useState<Route>(() => initialRoute ?? parsePath(initialPath));
+    const [page, setPage] = useState<DocPage | null>(initialPage ?? null);
+    const [pending, setPending] = useState(false);
+    const collector = useMemo(() => headCollector ?? {current: {}}, [headCollector]);
+
+    const language = languageOf(route);
+    const labels = copy[language] ?? copy[defaultLanguage] ?? ({language} as Labels);
+
+    const navigate = useCallback((href: string, options?: {replace?: boolean}) => {
+        if (typeof window === "undefined") return;
+
+        const url = new URL(href, window.location.href);
+        if (url.origin !== window.location.origin) {
+            window.location.assign(url.href);
+            return;
+        }
+
+        const next = parsePath(url.pathname);
+
+        if (next.kind === "redirect") {
+            navigate(withBase(next.to), {replace: true});
+            return;
+        }
+
+        if (next.kind === "doc") {
+            setPending(true);
+
+            void remember(next.language, next.slug).then((body) => {
+                if (!body) {
+                    window.location.assign(url.href);
+                    return;
+                }
+
+                window.history[options?.replace ? "replaceState" : "pushState"](
+                    {},
+                    "",
+                    `${url.pathname}${url.search}${url.hash}`,
+                );
+                setRoute(next);
+                setPage(body);
+                setPending(false);
+            });
+
+            return;
+        }
+
+        window.history[options?.replace ? "replaceState" : "pushState"]({}, "", `${url.pathname}${url.search}${url.hash}`);
+        setRoute(next);
+        setPage(null);
+    }, []);
+
+    const prefetch = useCallback((href: string) => {
+        if (typeof window === "undefined") return;
+
+        try {
+            const next = parsePath(new URL(href, window.location.href).pathname);
+            if (next.kind === "doc") void remember(next.language, next.slug).catch(() => null);
+        } catch {
+            // A malformed address is the link's problem, not the page's.
+        }
+    }, []);
+
+    const setLanguage = useCallback((next: string) => {
+        navigate(withBase(translate(route, next)));
+    }, [navigate, route]);
+
+    // The tab and the metas follow the page; the static HTML already carries the first page's.
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+
+        applyHead({...buildHead(route, page), ...collector.current});
+        themeModule.onRouteChange?.(route.kind === "redirect" || route.kind === "notfound" ? "/" : route.path);
+    }, [collector, page, route]);
+
+    const value = useMemo<SiteValue>(() => ({
+        route,
+        page,
+        pending,
+        navigate,
+        prefetch,
+        setLanguage,
+        language,
+        labels,
+        config: site,
+        tokens: theme,
+        docs,
+        languages,
+        base,
+        groupLabel: (group: string) => groupLabel(labels.docs, group),
+        neighbours: (slug: string) => neighbours(language, slug),
+        headCollector: collector,
+    }), [collector, language, labels, navigate, page, pending, prefetch, route, setLanguage]);
+
+    return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;
+}
+
+function useSiteValue(): SiteValue {
+    const value = useContext(SiteContext);
+    if (!value) throw new Error("Pressroom components must be rendered inside <SiteApp> or <SiteProvider>.");
+    return value;
+}
+
+export const useRouter = (): RouterApi => useSiteValue();
+export const useSite = (): SiteConfig => useSiteValue().config;
+export const useTokens = (): SiteTheme => useSiteValue().tokens;
+export const useCopy = (): Labels => useSiteValue().labels;
+export const useLanguage = () => {
+    const {language, languages: all, setLanguage} = useSiteValue();
+    return {language, languages: all, setLanguage};
+};
+export const useDocs = () => {
+    const value = useSiteValue();
+    return value.docs[value.language] ?? value.docs[defaultLanguage] ?? [];
+};
+export const useDoc = () => useSiteValue().page;
+export const useOutline = () => useSiteValue().page?.outline ?? [];
+export const useLabels = (key: string): Record<string, string> => {
+    const labels = useCopy();
+    return (labels[key] as Record<string, string> | undefined) ?? {};
+};
+
+/** Overrides this page's title, description or picture, for a custom page that is not Markdown. */
+export function useHead(head: {title?: string; description?: string; image?: string}) {
+    const {headCollector, route, page} = useSiteValue();
+    const signature = JSON.stringify(head);
+
+    Object.assign(headCollector.current, JSON.parse(signature));
+
+    useEffect(() => {
+        Object.assign(headCollector.current, JSON.parse(signature));
+        applyHead({...buildHead(route, page), ...JSON.parse(signature)});
+    }, [headCollector, route, page, signature]);
+}

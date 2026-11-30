@@ -1,0 +1,239 @@
+// `pressroom build`: the client bundle, then one real HTML file per address, the preview images and
+// the sitemap. What lands in `dist/` can be served by any static host, GitHub Pages included.
+import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {join, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+
+import {createServer, build as viteBuild} from "vite";
+import react from "@vitejs/plugin-react";
+
+import {pressroom} from "../plugin/index.mjs";
+import {copyPreview, previewPath, renderPreview} from "../plugin/og.mjs";
+import {docsOf, loadSite, routesOf} from "../plugin/site.mjs";
+
+const serverEntry = fileURLToPath(new URL("../src/server.tsx", import.meta.url));
+
+export async function build({root, outDir}) {
+    const started = Date.now();
+    const context = await loadSite(root);
+    const site = context.site;
+    const target = resolve(root, outDir ?? "dist");
+
+    rmSync(target, {recursive: true, force: true});
+    mkdirSync(target, {recursive: true});
+
+    console.log(`pressroom: building ${site.name} (${context.languages.length} languages, ` +
+        `${Object.values(context.pages).flat().length} pages)`);
+
+    // 1. The browser bundle: one entry, the pages split into their own chunks.
+    await viteBuild({
+        configFile: false,
+        plugins: [pressroom({root, context, outDir: target}), react()],
+        logLevel: "warn",
+    });
+
+    const assets = assetTags(target, site.base);
+
+    // 2. The pages. The same components the browser hydrates, rendered in Node.
+    const server = await createServer({
+        configFile: false,
+        plugins: [pressroom({root, context}), react()],
+        appType: "custom",
+        server: {middlewareMode: true},
+        logLevel: "error",
+    });
+
+    const routes = routesOf(context);
+    let written = 0;
+
+    try {
+        const {render} = await server.ssrLoadModule(serverEntry);
+
+        for (const route of routes) {
+            const rendered = await render(route.path);
+            if ("redirect" in rendered) continue;
+
+            writePage(target, route.path, document({
+                head: rendered.head,
+                style: rendered.style,
+                html: rendered.html,
+                language: rendered.language,
+                appearance: site.appearance,
+                assets,
+            }));
+            written++;
+        }
+    } finally {
+        await server.close();
+    }
+
+    // 3. The addresses that only send the reader somewhere else.
+    const firstOf = (language) => docsOf(context, language)[0] ?? null;
+
+    writePage(target, "/", redirectPage(site, `${site.base}${context.defaultLanguage}/`, context.defaultLanguage));
+
+    for (const {id} of context.languages) {
+        const first = firstOf(id);
+        if (first) writePage(target, `/${id}/docs/`, redirectPage(site, `${site.base}${id}/docs/${first.slug}/`, id));
+    }
+
+    writeFileSync(join(target, "404.html"), missingPage({site, style: themeStyleOf(context), assets}), "utf8");
+
+    // 4. Preview images, one per page.
+    const cacheDir = join(root, ".pressroom", "og");
+    const withPublic = routes.map((route) => ({...route, publicDir: join(root, "public")}));
+    let drawn = 0;
+
+    for (const route of withPublic) {
+        if (await renderPreview({ctx: context, route, outDir: target, cacheDir})) drawn++;
+    }
+
+    const home = previewPath({kind: "home", language: context.defaultLanguage});
+    if (existsSync(join(target, home))) copyPreview(home, target);
+
+    // 5. The files a crawler asks for.
+    if (site.sitemap) writeFileSync(join(target, "sitemap.xml"), sitemap(context, routes), "utf8");
+    if (!existsSync(join(root, "public", "robots.txt"))) {
+        writeFileSync(join(target, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url.replace(/\/$/, "")}${site.base}sitemap.xml\n`, "utf8");
+    }
+
+    const seconds = ((Date.now() - started) / 1000).toFixed(1);
+    console.log(`pressroom: ${written} page(s), ${drawn} preview image(s) in ${seconds}s -> ${target}`);
+}
+
+function document({head, style, html, language, appearance, assets}) {
+    return `<!doctype html>
+<html lang="${language}" data-theme="${appearance === "light" ? "light" : "dark"}">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <style id="pressroom-theme">${style}</style>
+    <script>${themeInit}</script>
+    ${head}
+    ${assets}
+</head>
+<body>
+<div id="root">${html}</div>
+</body>
+</html>
+`;
+}
+
+/** Runs before the first paint so a reader who chose light never sees a dark flash. */
+const themeInit = `try{var t=localStorage.getItem("pressroom.appearance");` +
+    `if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}` +
+    `document.documentElement.dataset.theme=t}catch(e){}`;
+
+function writePage(target, path, html) {
+    const file = join(target, path, "index.html");
+    mkdirSync(resolve(file, ".."), {recursive: true});
+    writeFileSync(file, html, "utf8");
+}
+
+/** A small page that sends the reader on without JavaScript and without a full site. */
+function redirectPage(site, target, language) {
+    const absolute = `${site.url.replace(/\/$/, "")}${target}`;
+
+    return `<!doctype html>
+<html lang="${language}">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="robots" content="noindex"/>
+    <title>${site.name}</title>
+    <link rel="canonical" href="${absolute}"/>
+    <meta http-equiv="refresh" content="0; url=${target}"/>
+</head>
+<body>
+<p><a href="${target}">${site.name}</a></p>
+<script>location.replace(${JSON.stringify(target)} + location.hash)</script>
+</body>
+</html>
+`;
+}
+
+/** The 404 a host serves for an address that was never built. */
+function missingPage({site, style, assets}) {
+    return `<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex"/>
+    <title>404 — ${site.name}</title>
+    <style id="pressroom-theme">${style}</style>
+    <script>${themeInit}</script>
+    ${assets}
+</head>
+<body>
+<div id="root"/>
+</body>
+</html>
+`;
+}
+
+const names = {
+    background: "bg",
+    card: "card",
+    topBar: "topbar",
+    textPrimary: "text",
+    textSecondary: "text-soft",
+    textMuted: "text-muted",
+    body: "body",
+    border: "border",
+    borderHover: "border-strong",
+};
+
+function themeStyleOf(context) {
+    const {dark, light, accent, accentStrong, radius, width, sidebar, font, fontMono} = context.site.theme;
+    const variables = (tokens) => Object.entries(tokens)
+        .map(([key, value]) => `--pr-${names[key] ?? key}: ${value};`)
+        .join("");
+
+    return `:root{color-scheme:dark;--pr-accent:${accent};--pr-accent-strong:${accentStrong};--pr-radius:${radius}px;` +
+        `--pr-width:${width}px;--pr-sidebar:${sidebar}px;--pr-font:${font};--pr-font-mono:${fontMono};${variables(dark)}}` +
+        `[data-theme="light"]{${variables(light)}}`;
+}
+
+/** The entry's script and stylesheet, read from the manifest Vite wrote. */
+function assetTags(target, base) {
+    const file = [join(target, ".vite", "manifest.json"), join(target, "manifest.json")].find((candidate) => existsSync(candidate));
+    if (!file) throw new Error("No Vite manifest: the client bundle did not build.");
+
+    const manifest = JSON.parse(readFileSync(file, "utf8"));
+    const entry = Object.values(manifest).find((item) => item.isEntry);
+    if (!entry) throw new Error("The manifest has no entry chunk.");
+
+    const prefix = base.replace(/\/$/, "");
+    const url = (name) => `${prefix}/${name}`;
+    const tags = [];
+
+    for (const css of entry.css ?? []) tags.push(`<link rel="stylesheet" href="${url(css)}"/>`);
+    for (const imported of entry.imports ?? []) {
+        const chunk = manifest[imported];
+        if (chunk?.file) tags.push(`<link rel="modulepreload" href="${url(chunk.file)}"/>`);
+    }
+    tags.push(`<script type="module" src="${url(entry.file)}"></script>`);
+
+    return tags.join("\n    ");
+}
+
+function sitemap(context, routes) {
+    const {site, languages} = context;
+    // `site.url` already ends with the deployment path; a route is appended to it unchanged.
+    const origin = site.url.replace(/\/+$/, "");
+    const address = (path) => `${origin}${path.startsWith("/") ? path : `/${path}`}`;
+    const alternate = (route, language) => route.kind === "doc"
+        ? `/${language}/docs/${route.slug}/`
+        : route.kind === "page" ? `/${language}/${route.key}/` : `/${language}/`;
+
+    const entries = routes.map((route) => {
+        const page = route.kind === "doc" ? docsOf(context, route.language).find((entry) => entry.slug === route.slug) : null;
+        const links = languages
+            .map((entry) => `<xhtml:link rel="alternate" hreflang="${entry.id}" href="${address(alternate(route, entry.id))}"/>`)
+            .join("");
+
+        return `  <url>\n    <loc>${address(route.path)}</loc>\n${page?.lastUpdated ? `    <lastmod>${page.lastUpdated}</lastmod>\n` : ""}${links}\n  </url>`;
+    });
+
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`;
+}
