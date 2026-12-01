@@ -23,6 +23,24 @@ export function Pager() {
 
     return (
         <footer className="pr-pager">
+            {/* The neighbours come first, right under the article, as VitePress lays them out. */}
+            <div className="pr-pager__links">
+                {previous ? (
+                    <Link className="pr-pager__link pr-pager__link--previous"
+                          href={withBase(docPath(language, previous.section, previous.slug))}>
+                        <span>{theme.previous ?? "Previous"}</span>
+                        <strong><ArrowIcon direction="left"/>{previous.title}</strong>
+                    </Link>
+                ) : <span/>}
+
+                {next && (
+                    <Link className="pr-pager__link pr-pager__link--next" href={withBase(docPath(language, next.section, next.slug))}>
+                        <span>{theme.next ?? "Next"}</span>
+                        <strong>{next.title}<ArrowIcon/></strong>
+                    </Link>
+                )}
+            </div>
+
             {(page.lastUpdated || edit || issue) && (
                 <div className="pr-pager__meta">
                     {page.lastUpdated && <span>{theme.lastUpdated ?? "Last updated"} {page.lastUpdated}</span>}
@@ -40,23 +58,6 @@ export function Pager() {
                     )}
                 </div>
             )}
-
-            <div className="pr-pager__links">
-                {previous ? (
-                    <Link className="pr-pager__link pr-pager__link--previous"
-                          href={withBase(docPath(language, previous.section, previous.slug))}>
-                        <span>{theme.previous ?? "Previous"}</span>
-                        <strong><ArrowIcon direction="left"/>{previous.title}</strong>
-                    </Link>
-                ) : <span/>}
-
-                {next && (
-                    <Link className="pr-pager__link pr-pager__link--next" href={withBase(docPath(language, next.section, next.slug))}>
-                        <span>{theme.next ?? "Next"}</span>
-                        <strong>{next.title}<ArrowIcon/></strong>
-                    </Link>
-                )}
-            </div>
         </footer>
     );
 }
