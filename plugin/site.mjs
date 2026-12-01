@@ -96,6 +96,48 @@ async function loadLabels(path) {
     return module.labels ?? module.default ?? {};
 }
 
+/** The first comment line of a file is its one-line description. */
+function describeFile(source, comment) {
+    for (const line of source.split(/\r?\n/)) {
+        const match = new RegExp(`^${comment}\\s+(.+)$`).exec(line);
+        if (match) return match[1].trim();
+    }
+
+    return "";
+}
+
+/**
+ * The files a project offers for install, read from the folder its `scripts` section names. Each entry
+ * becomes a card on `/<language>/scripts/`, with the address that hands the file to the application.
+ */
+function scanScripts(root, site) {
+    const settings = site.scripts;
+    if (!settings) return [];
+
+    const directory = resolve(root, settings.directory ?? "../scripts");
+    if (!existsSync(directory)) return [];
+
+    const extension = settings.extension ?? ".lua";
+    const branch = settings.branch ?? "master";
+    const scheme = settings.scheme ?? "";
+    const folder = settings.folder ?? "scripts";
+    const repository = String(site.repository ?? "").replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
+
+    return readdirSync(directory)
+        .filter((name) => name.endsWith(extension))
+        .sort()
+        .map((name) => {
+            const raw = `https://raw.githubusercontent.com/${repository}/${branch}/${folder}/${name}`;
+
+            return {
+                name,
+                description: describeFile(readFileSync(join(directory, name), "utf8"), settings.comment ?? "--"),
+                source: raw,
+                install: scheme ? `${scheme}${encodeURIComponent(raw)}` : raw,
+            };
+        });
+}
+
 /**
  * The whole site in memory: config, languages, labels and compiled pages. A page that is missing in a
  * language falls back to the default language, so a partly translated site still builds.
@@ -231,6 +273,7 @@ export async function loadSite(path = process.cwd()) {
         defaultLanguage,
         pages: compiled,
         home: homes,
+        scripts: scanScripts(root, site),
         groups,
         known,
     };

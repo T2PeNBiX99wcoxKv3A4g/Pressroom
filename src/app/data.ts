@@ -42,6 +42,15 @@ export interface SiteConfig {
     socialLinks: { label: string; href: string; icon?: string }[];
     /** The install link of a script a project offers, shown beside Download on the home page. */
     scriptInstall?: string;
+    /** The folder of installable files that `/<language>/scripts/` lists. */
+    scripts?: {
+        directory?: string;
+        extension?: string;
+        comment?: string;
+        scheme?: string;
+        branch?: string;
+        folder?: string;
+    } | null;
     /** Where the WebView2 runtime can be installed; the home page links to it when set. */
     webView2Url?: string;
     /** Markdown options: whether an external link opens in a new tab. */
@@ -100,6 +109,13 @@ export interface Labels {
 export interface ThemeModule {
     /** Extra routes: `/<language>/<key>/`, with a label in `copy.nav`. */
     pages?: Record<string, React.ComponentType<{ language: string }>>;
+    /** Replaces the landing page entirely, ahead of a written `index.md`. */
+    home?: React.ComponentType<{ language: string }>;
+    /** Glyphs for the home page's cards, in the order the copy lists them. */
+    icons?: {
+        features?: React.ComponentType<{ size?: number }>[];
+        platforms?: React.ComponentType<{ size?: number }>[];
+    };
     /** Stylesheets the site adds after the framework's own, as URLs (`public/` or a full URL). */
     css?: string[];
     /** Wraps the whole site, for a banner, analytics or a provider of the project's own. */
@@ -117,6 +133,14 @@ export interface ThemeModule {
     onRouteChange?: (path: string) => void;
 }
 
+/** One installable script a project offers, as `/<language>/scripts/` lists it. */
+export interface ScriptEntry {
+    name: string;
+    description: string;
+    source: string;
+    install: string;
+}
+
 export const site: SiteConfig = generated.site;
 export const theme: SiteTheme = generated.theme;
 export const languages: SiteLanguage[] = generated.languages;
@@ -126,6 +150,7 @@ export const groups: string[] = generated.groups;
 export const base: string = generated.base;
 export const docs: Record<string, DocSummary[]> = generated.docs;
 export const extraPages: { key: string; glyph?: string }[] = generated.extraPages;
+export const scripts: ScriptEntry[] = generated.scripts ?? [];
 export const loadPage: (language: string, slug: string) => Promise<{ default: DocPage } | null> = generated.loadPage;
 export const loadHome: (language: string) => Promise<{ default: HomeContent } | null> = generated.loadHome;
 export const themeModule: ThemeModule = (themeConfig ?? {}) as ThemeModule;

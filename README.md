@@ -151,7 +151,8 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `socialLinks` | `[]` | `{label, href}` in the footer |
 | `scriptInstall` | — | Extra home-page action |
 | `webView2Url` | — | Turns `{link}` in the install sentence into that address |
-| `credits` | `null` | `{url, text}` in the footer |
+| `credits` | `null` | `{url, text}` in the footer; `creditsUrl` alone works too, with the sentence in the labels |
+| `scripts` | `null` | `{directory, extension, comment, scheme, branch, folder}`; adds `/<language>/scripts/` |
 | `head` | `[]` | Extra tags, as `["meta", {name, content}]` |
 | `markdown` | `{externalLinks: true}` | Whether an external link opens in a new tab |
 
@@ -209,10 +210,15 @@ sheet, so a project can use variables and nesting there;
 ```js
 // docs/.pressroom/theme/index.mjs
 import Downloads from "./Downloads.tsx";
+import {icons} from "./icons.tsx";
 
 export default {
     // Routes at /<language>/<key>/; list the key in config.mjs `pages`.
     pages: {downloads: Downloads},
+    // Replaces the landing page ahead of a written index.md.
+    home: MyLanding,
+    // Glyphs for the feature and platform cards, in the order the labels list them.
+    icons,
     // Wraps the whole site.
     Layout: ({children}) => <div className="my-site">{children}</div>,
     // Runs once in the browser, after the first page is on screen.
@@ -225,6 +231,9 @@ export default {
     css: ["/extra.css"],
 };
 ```
+
+`index.mjs` is a `.mjs` file, so a component with JSX lives beside it in a `.tsx` and is imported,
+as `Downloads.tsx` and `icons.tsx` are above.
 
 ```
 theme/index.mjs      the theme module above
@@ -323,11 +332,17 @@ The old package rendered one `index.html` and routed with `#/docs/Page`; `main.t
 
 | Old | New |
 | --- | --- |
-| `src/i18n/*.json` | `docs/.pressroom/labels.mjs` |
+| `src/i18n/*.json` | `docs/.pressroom/labels.mjs` (add `language: "English"` so the picker is not the id) |
 | `languages: ["en", "ja", "zh-CN", "zh-TW"]` | the keys of `labels`: `en-US`, `ja-JP`, `zh-Hans`, `zh-Hant` |
 | `#/docs/Page` | `/<language>/docs/Page/` |
 | `site.config.mjs` at the root | `docs/.pressroom/config.mjs` |
 | `docs/<language>` | `docs/<language>` |
+| `docs: [{slug, group, source, remote}]` | `groups: [{id, docs: [slug]}]` + `sources: {Slug: {file, remote}}` |
+| flat `theme: {background, card, …}` | still accepted: those colours become the dark palette |
+| `home.platforms` in the labels | still accepted, or move them to `platforms` in the config |
+| `creditsUrl` + `creditsBefore/Link/After` | still accepted |
+| `site.icons.tsx` (`SiteIcons`) | `docs/.pressroom/theme/icons.tsx` exported as `icons` |
+| `extraNav` + `scripts` page | a `scripts` section in the config; the route and the page are built in |
 | `npm run generate` | nothing; the CLI builds the pages |
 | `og.svg` + `generate-og.mjs` | previews drawn per page |
 

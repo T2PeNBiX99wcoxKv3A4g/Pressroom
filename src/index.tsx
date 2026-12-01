@@ -45,6 +45,7 @@ export {SearchDialog} from "./components/Search";
 export {Sidebar} from "./components/Sidebar";
 export {HomePage} from "./pages/Home";
 export {DocPage} from "./pages/Doc";
+export {ScriptsPage} from "./pages/Scripts";
 
 export type {
     DocPage as DocPageData, DocSummary, HomeContent, Labels, SiteConfig, SiteLanguage, SiteTheme, ThemeModule

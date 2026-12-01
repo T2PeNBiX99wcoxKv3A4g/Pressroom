@@ -1,7 +1,8 @@
 /** The landing page: what the project is, what it looks like, and how to get it. */
 import React, {useEffect, useState} from "react";
 import {useCopy, useHome, useLanguage, useRouter, useSite} from "../app/context";
-import {docPath, withBase} from "../app/router";
+import {docPath, pagePath, withBase} from "../app/router";
+import {themeModule} from "../app/data";
 import {BookIcon, DownloadIcon, GitHubIcon} from "../components/icons";
 import {Link} from "../components/Link";
 
@@ -64,11 +65,31 @@ export function HomePage() {
     const gallery = site.screenshots.gallery ?? [];
     const first = docs[language]?.[0] ?? null;
 
+    // A project may list its platform cards in the config or, as the older sites do, in the labels.
+    const platforms = site.platforms.length > 0 ? site.platforms : (home.platforms ?? []);
+
+    // The project's own glyphs for the feature and platform cards, when `theme/index.mjs` supplies them.
+    const icons = themeModule.icons ?? {};
+    const featureIcons = icons.features ?? [];
+    const platformIcons = icons.platforms ?? [];
+
+    // `scriptInstall` may name a page of the site ("scripts", "#/scripts") or be a plain address.
+    const named = site.scriptInstall?.replace(/^#\/?/, "") ?? "";
+    const scriptHref = site.scriptInstall
+        ? (site.pages.some((page) => page.key === named)
+            ? withBase(pagePath(language, named))
+            : site.scriptInstall)
+        : null;
+
     // Read after hydration: the server does not know which system the reader is on.
     const [platform, setPlatform] = useState<Platform>("other");
     useEffect(() => setPlatform(detectPlatform()), []);
 
-    // A language may write its own landing page as `<language>/index.md`; without one the theme draws it.
+    // A project may replace the landing page outright, or write it as `index.md`; without either the
+    // theme draws it. The order is deliberate: a component beats a file beats the template.
+    const Landing = themeModule.home;
+    if (Landing) return <Landing language={language}/>;
+
     if (written) {
         return <article className="pr-home pr-doc__body pr-home--written"
                         dangerouslySetInnerHTML={{__html: written.html}}/>;
@@ -91,8 +112,8 @@ export function HomePage() {
                             <BookIcon/>{home.documentation ?? "Documentation"}
                         </Link>
                     )}
-                    {site.scriptInstall && home.installScript && (
-                        <a className="pr-button" href={site.scriptInstall} target="_blank" rel="noreferrer">
+                    {scriptHref && home.installScript && (
+                        <a className="pr-button" href={scriptHref}>
                             {home.installScript}
                         </a>
                     )}
@@ -151,12 +172,21 @@ export function HomePage() {
                 <section className="pr-section">
                     <h2>{home.featuresTitle}</h2>
                     <div className="pr-grid">
-                        {home.features.map((feature) => (
-                            <article className="pr-card" key={feature.name}>
-                                <h3>{feature.name}</h3>
-                                <p>{feature.text}</p>
-                            </article>
-                        ))}
+                        {home.features.map((feature, index) => {
+                            const Glyph = featureIcons[index];
+
+                            return (
+                                <article className="pr-card" key={feature.name}>
+                                    {Glyph && (
+                                        <span className="pr-card__icon">
+                                            <Glyph size={18}/>
+                                        </span>
+                                    )}
+                                    <h3>{feature.name}</h3>
+                                    <p>{feature.text}</p>
+                                </article>
+                            );
+                        })}
                     </div>
                 </section>
             )}
@@ -181,15 +211,25 @@ export function HomePage() {
                         <p>{home.installLinux}</p>
                     )}
 
-                    {site.platforms.length > 0 && (
+                    {platforms.length > 0 && (
                         <div className="pr-platforms">
-                            {site.platforms.map((entry) => (
-                                <a className="pr-platform" href={site.releases} key={entry.name} target="_blank"
-                                   rel="noreferrer">
-                                    <strong>{entry.name}</strong>
-                                    <span>{entry.note}</span>
-                                </a>
-                            ))}
+                            {platforms.map((entry, index) => {
+                                const Glyph = platformIcons[index];
+
+                                return (
+                                    <a className="pr-platform" href={site.releases} key={entry.name} target="_blank"
+                                       rel="noreferrer">
+                                        <strong>
+                                            <span className="pr-platform__name">
+                                                {Glyph && <Glyph size={16}/>}
+                                                {entry.name}
+                                            </span>
+                                            <span className="pr-platform__arrow" aria-hidden="true">↗</span>
+                                        </strong>
+                                        <span>{entry.note}</span>
+                                    </a>
+                                );
+                            })}
                         </div>
                     )}
 

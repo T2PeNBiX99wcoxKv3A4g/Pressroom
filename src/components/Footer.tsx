@@ -5,6 +5,7 @@ import {useCopy, useSite} from "../app/context";
 export function Footer() {
     const site = useSite();
     const copy = useCopy();
+    const text = copy as unknown as Record<string, string | undefined>;
 
     return (
         <footer className="pr-footer">
@@ -12,8 +13,11 @@ export function Footer() {
 
             {site.credits && (
                 <p>
-                    <a href={site.credits.url} target="_blank"
-                       rel="noreferrer">{site.credits.text ?? site.credits.url}</a>
+                    {text.creditsBefore ?? ""}
+                    <a href={site.credits.url} target="_blank" rel="noreferrer">
+                        {text.creditsLink ?? site.credits.text ?? site.credits.url}
+                    </a>
+                    {text.creditsAfter ?? ""}
                 </p>
             )}
 

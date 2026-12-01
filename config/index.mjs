@@ -145,11 +145,18 @@ export function defineTheme(theme = {}) {
     const preset = palettes[theme.preset] ?? palettes[defaultTheme.preset];
     const merged = {...defaultTheme, ...theme};
 
+    // The desktop sites in this family write the colours at the top level. Treat those as the dark
+    // palette, so such a config keeps its look without being rewritten.
+    const flat = {};
+    for (const key of tokens) {
+        if (typeof theme[key] === "string") flat[key] = theme[key];
+    }
+
     return {
         ...merged,
         accent: merged.accent ?? preset.accent,
         accentStrong: merged.accentStrong ?? preset.accentStrong,
-        dark: {...preset.dark, ...theme.dark},
+        dark: {...preset.dark, ...flat, ...theme.dark},
         light: {...preset.light, ...theme.light},
     };
 }
@@ -178,6 +185,10 @@ export function defineSite(site = {}) {
             remote: sources[slug]?.remote,
         })));
 
+    // A `scripts` section adds the install page on its own; a project never lists it twice.
+    const pages = [...(site.pages ?? [])];
+    if (site.scripts && !pages.some((page) => page.key === "scripts")) pages.push({key: "scripts"});
+
     return {
         name: "Pressroom",
         tagline: "",
@@ -192,7 +203,8 @@ export function defineSite(site = {}) {
         latestRelease: site.latestRelease ?? "",
         docs,
         groups,
-        pages: site.pages ?? [],
+        pages,
+        scripts: site.scripts ?? null,
         extraNav: site.extraNav ?? [],
         screenshots: site.screenshots ?? {},
         platforms: site.platforms ?? [],
@@ -201,7 +213,9 @@ export function defineSite(site = {}) {
         search: site.search ?? true,
         lastUpdated: site.lastUpdated ?? false,
         editLink: site.editLink ?? null,
-        credits: site.credits ?? null,
+        // The older sites name a credit by URL and write the sentence in the labels; both shapes work.
+        credits: site.credits ?? (site.creditsUrl ? {url: site.creditsUrl} : null),
+        creditsUrl: site.creditsUrl ?? null,
         head: site.head ?? [],
         og: {enabled: true, ...site.og},
         sitemap: site.sitemap ?? true,

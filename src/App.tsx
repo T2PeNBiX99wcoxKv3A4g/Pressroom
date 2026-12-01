@@ -2,11 +2,12 @@
 import React, {useEffect, useRef} from "react";
 import {SiteProvider, useCopy, useLanguage, useRouter, useSite} from "./app/context";
 import type {DocPage, HomeContent} from "./app/data";
-import {themeModule} from "./app/data";
+import {scripts as scriptList, themeModule} from "./app/data";
 import {CustomPage} from "./pages/CustomPage";
 import {DocPage as Doc} from "./pages/Doc";
 import {HomePage} from "./pages/Home";
 import {NotFound} from "./pages/NotFound";
+import {ScriptsPage} from "./pages/Scripts";
 import {Footer} from "./components/Footer";
 import {Header} from "./components/Header";
 
@@ -14,7 +15,11 @@ function Page() {
     const {route} = useRouter();
 
     if (route.kind === "doc") return <Doc key={`${route.language}/${route.slug}`}/>;
-    if (route.kind === "page") return <CustomPage key={`${route.language}/${route.key}`}/>;
+    if (route.kind === "page") {
+        // `scripts` is the one page the framework draws itself; it needs a `scripts` section to exist.
+        if (route.key === "scripts" && scriptList.length > 0) return <ScriptsPage key={route.language}/>;
+        return <CustomPage key={`${route.language}/${route.key}`}/>;
+    }
     if (route.kind === "home") return <HomePage/>;
 
     return <NotFound/>;

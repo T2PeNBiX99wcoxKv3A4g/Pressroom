@@ -11,6 +11,12 @@ declare module "virtual:pressroom/site" {
     export const base: string;
     export const docs: Record<string, DocSummary[]>;
     export const extraPages: { key: string; glyph?: string }[];
+    export const scripts: {
+        name: string;
+        description: string;
+        source: string;
+        install: string;
+    }[];
     export const loadPage: (language: string, slug: string) => Promise<{
         default: import("./app/data").DocPage
     } | null>;
