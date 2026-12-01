@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.4](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.3..v0.2.4) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(header)* One language switch on a phone, in the menu - ([0779463](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/07794630aabfbf8efefb7657ebfd0f759c43ca26))
+- *(page)* Drop the selection a click left behind - ([a127cbe](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/a127cbee818ead8c76d555f14cf64fe1711ce714))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([627c3c3](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/627c3c3c171dee3622ca04b981b5a18aa8fdef15))
+
+
 ## [0.2.3](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.2..v0.2.3) - 2026-12-01
 
 ### 🐛 Bug Fixes
