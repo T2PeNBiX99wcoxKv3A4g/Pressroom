@@ -20,7 +20,7 @@ for (const href of themeModule.css ?? []) {
 }
 
 async function boot() {
-    const page = route.kind === "doc" ? (await loadPage(route.language, route.slug))?.default ?? null : null;
+    const page = route.kind === "doc" ? (await loadPage(route.language, route.section, route.slug))?.default ?? null : null;
     const home = route.kind === "home" ? (await loadHome(route.language))?.default ?? null : null;
     const container = document.getElementById("root");
 

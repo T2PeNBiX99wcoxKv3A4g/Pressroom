@@ -14,7 +14,7 @@ export function Pager() {
 
     if (!page) return null;
 
-    const {previous, next} = findNeighbours(language, page.slug);
+    const {previous, next} = findNeighbours(language, page.section, page.slug);
     const edit = site.editLink?.pattern.replace(":path", page.path ?? `docs/${language}/${page.slug}.md`);
 
     return (
@@ -33,14 +33,14 @@ export function Pager() {
             <div className="pr-pager__links">
                 {previous ? (
                     <Link className="pr-pager__link pr-pager__link--previous"
-                          href={withBase(docPath(language, previous.slug))}>
+                          href={withBase(docPath(language, previous.section, previous.slug))}>
                         <span>{theme.previous ?? "Previous"}</span>
                         <strong><ArrowIcon direction="left"/>{previous.title}</strong>
                     </Link>
                 ) : <span/>}
 
                 {next && (
-                    <Link className="pr-pager__link pr-pager__link--next" href={withBase(docPath(language, next.slug))}>
+                    <Link className="pr-pager__link pr-pager__link--next" href={withBase(docPath(language, next.section, next.slug))}>
                         <span>{theme.next ?? "Next"}</span>
                         <strong>{next.title}<ArrowIcon/></strong>
                     </Link>

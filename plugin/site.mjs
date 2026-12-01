@@ -162,9 +162,10 @@ export async function loadSite(path = process.cwd()) {
         compiled[language] = [];
 
         for (const page of site.docs) {
-            const local = join(root, language, `${page.slug}.md`);
+            const folder = site.sectionsNested ? page.section ?? "docs" : "";
+            const local = join(root, language, folder, `${page.slug}.md`);
             const source = page.source ? resolve(root, page.source) : null;
-            const fallbackFile = join(root, defaultLanguage, `${page.slug}.md`);
+            const fallbackFile = join(root, defaultLanguage, folder, `${page.slug}.md`);
             const file = [local, source, fallbackFile].find((candidate) => candidate && existsSync(candidate));
 
             if (!file) {
@@ -176,6 +177,7 @@ export async function loadSite(path = process.cwd()) {
 
             compiled[language].push({
                 slug: page.slug,
+                section: page.section ?? "docs",
                 group: page.group ?? "docs",
                 title: result.title,
                 description: result.description,
@@ -221,6 +223,9 @@ export async function loadSite(path = process.cwd()) {
     }
 
     const groups = [...new Set(site.docs.map((page) => page.group ?? "docs"))];
+    const sections = site.sectionsNested
+        ? site.sections.map((section) => ({id: section.id, name: section.name ?? section.id}))
+        : [{id: "docs", name: null}];
 
     return {
         root,
@@ -232,6 +237,7 @@ export async function loadSite(path = process.cwd()) {
         pages: compiled,
         home: homes,
         groups,
+        sections,
         known,
     };
 }
@@ -249,7 +255,13 @@ export function routesOf(ctx) {
         routes.push({path: `/${id}/`, kind: "home", language: id});
 
         for (const page of docsOf(ctx, id)) {
-            routes.push({path: `/${id}/docs/${page.slug}/`, kind: "doc", language: id, slug: page.slug});
+            routes.push({
+                path: `/${id}/${page.section}/${page.slug}/`,
+                kind: "doc",
+                language: id,
+                section: page.section,
+                slug: page.slug,
+            });
         }
 
         for (const extra of ctx.site.pages) {
@@ -293,7 +305,7 @@ export function searchIndex(ctx) {
         }
 
         for (const page of docsOf(ctx, id)) {
-            const url = `/${id}/docs/${page.slug}/`;
+            const url = `/${id}/${page.section}/${page.slug}/`;
 
             entries.push({
                 language: id,

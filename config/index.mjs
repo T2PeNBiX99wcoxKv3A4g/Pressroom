@@ -177,13 +177,26 @@ export function defineSite(site = {}) {
     const description = site.description ?? site.tagline ?? "";
     const groups = site.groups ?? [];
     const sources = site.sources ?? {};
-    const docs = site.docs ?? groups.flatMap((group) =>
-        (group.docs ?? group.pages ?? []).map((slug) => ({
-            slug,
-            group: group.id,
-            source: sources[slug]?.file,
-            remote: sources[slug]?.remote,
-        })));
+    const sections = site.sections ?? [];
+    const nested = sections.length > 0;
+
+    // A site either lists `sections` (each with its own tree of groups) or a single `groups` list.
+    const docs = site.docs ?? (nested
+        ? sections.flatMap((section) => (section.groups ?? []).flatMap((group) =>
+            (group.docs ?? group.pages ?? []).map((slug) => ({
+                slug,
+                group: group.id,
+                section: section.id,
+                source: sources[`${section.id}/${slug}`]?.file ?? sources[slug]?.file,
+                remote: sources[`${section.id}/${slug}`]?.remote ?? sources[slug]?.remote,
+            }))))
+        : groups.flatMap((group) =>
+            (group.docs ?? group.pages ?? []).map((slug) => ({
+                slug,
+                group: group.id,
+                source: sources[slug]?.file,
+                remote: sources[slug]?.remote,
+            }))));
 
     // A project may hand the pages any data it computed; the framework only carries it to the browser.
     const pages = [...(site.pages ?? [])];
@@ -202,6 +215,8 @@ export function defineSite(site = {}) {
         latestRelease: site.latestRelease ?? "",
         docs,
         groups,
+        sections: nested ? sections : [],
+        sectionsNested: nested,
         pages,
         data: site.data ?? {},
         extraNav: site.extraNav ?? [],

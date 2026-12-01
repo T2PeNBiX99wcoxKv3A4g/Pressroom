@@ -29,6 +29,32 @@ function greet(name) {
 
 The bar above every block names the language and copies the code.
 
+## Highlighting lines
+
+A range after the language marks the lines a reader should look at, and a title in brackets replaces
+the language in the bar:
+
+````markdown
+```js{2,4-5} [greet.js]
+```
+````
+
+```js{2,4-5} [greet.js]
+const site = defineSite({name: "MyApp"});
+
+function greet(name) {
+    return `Hello, ${name}`;
+}
+```
+
+A comment marker does the same from inside the code, and marks a change:
+
+```js
+const before = 1; // [!code --]
+const after = 2; // [!code ++]
+const important = 3; // [!code highlight]
+```
+
 ## Tables and lists
 
 | Language | Code | Fallback |

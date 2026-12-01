@@ -1,8 +1,9 @@
 /** The documentation sidebar: one block per group, in the order `config.mjs` lists them. */
-import React, {useEffect} from "react";
+import React, {useEffect, useState} from "react";
 import {useCopy, useDocs, useLanguage, useRouter} from "../app/context";
+import {sections} from "../app/data";
 import {docPath, withBase} from "../app/router";
-import {CloseIcon} from "./icons";
+import {ChevronDownIcon, CloseIcon} from "./icons";
 import {Link} from "./Link";
 
 interface SidebarProps {
@@ -16,8 +17,13 @@ export function Sidebar({open = false, onClose}: SidebarProps) {
     const copy = useCopy();
     const {language} = useLanguage();
     const {route, groupLabel} = useRouter();
-    const groups = [...new Set(docs.map((page) => page.group))];
     const label = (copy.nav as Record<string, string> | undefined)?.docs ?? "Documentation";
+    const [closed, setClosed] = useState<string[]>([]);
+
+    // A site may hold several documentation trees; only the open one is listed.
+    const current = route.kind === "doc" ? route.section : sections[0]?.id ?? "docs";
+    const pages = docs.filter((page) => page.section === current);
+    const groups = [...new Set(pages.map((page) => page.group))];
 
     // The page behind the drawer holds still while it is open.
     useEffect(() => {
@@ -30,6 +36,12 @@ export function Sidebar({open = false, onClose}: SidebarProps) {
             document.body.style.overflow = previous;
         };
     }, [open]);
+
+    const toggle = (group: string) => {
+        setClosed((entries) => entries.includes(group)
+            ? entries.filter((entry) => entry !== group)
+            : [...entries, group]);
+    };
 
     return (
         <>
@@ -47,27 +59,64 @@ export function Sidebar({open = false, onClose}: SidebarProps) {
                     </div>
                 )}
 
-                <nav aria-label="Documentation">
-                    {groups.map((group) => (
-                        <div className="pr-sidebar__group" key={group}>
-                            <p className="pr-sidebar__title">{groupLabel(group)}</p>
-                            {docs.filter((page) => page.group === group).map((page) => {
-                                const active = route.kind === "doc" && route.slug === page.slug;
+                {sections.length > 1 && (
+                    <div className="pr-sidebar__sections">
+                        {sections.map((section) => {
+                            const first = docs.find((page) => page.section === section.id);
+                            const active = section.id === current;
 
-                                return (
-                                    <Link
-                                        className={active ? "pr-sidebar__link is-active" : "pr-sidebar__link"}
-                                        href={withBase(docPath(language, page.slug))}
-                                        key={page.slug}
-                                        aria-current={active ? "page" : undefined}
-                                        onClick={onClose}
-                                    >
-                                        {page.title}
-                                    </Link>
-                                );
-                            })}
-                        </div>
-                    ))}
+                            return (
+                                <Link
+                                    className={active ? "pr-sidebar__section is-active" : "pr-sidebar__section"}
+                                    href={withBase(docPath(language, section.id, first?.slug ?? ""))}
+                                    key={section.id}
+                                    onClick={onClose}
+                                >
+                                    {section.name ?? section.id}
+                                </Link>
+                            );
+                        })}
+                    </div>
+                )}
+
+                <nav aria-label="Documentation">
+                    {groups.map((group) => {
+                        const isClosed = closed.includes(group);
+
+                        return (
+                            <div className="pr-sidebar__group" key={group}>
+                                <button
+                                    className="pr-sidebar__title"
+                                    type="button"
+                                    aria-expanded={!isClosed}
+                                    onClick={() => toggle(group)}
+                                >
+                                    <span>{groupLabel(group)}</span>
+                                    <ChevronDownIcon/>
+                                </button>
+
+                                <div className={isClosed ? "pr-sidebar__items is-collapsed" : "pr-sidebar__items"}>
+                                    <div>
+                                        {pages.filter((page) => page.group === group).map((page) => {
+                                            const active = route.kind === "doc" && route.slug === page.slug;
+
+                                            return (
+                                                <Link
+                                                    className={active ? "pr-sidebar__link is-active" : "pr-sidebar__link"}
+                                                    href={withBase(docPath(language, page.section, page.slug))}
+                                                    key={page.slug}
+                                                    aria-current={active ? "page" : undefined}
+                                                    onClick={onClose}
+                                                >
+                                                    {page.title}
+                                                </Link>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </nav>
             </aside>
         </>

@@ -70,13 +70,20 @@ export async function build({root, outDir}) {
     }
 
     // 3. The addresses that only send the reader somewhere else.
-    const firstOf = (language) => docsOf(context, language)[0] ?? null;
-
     writePage(target, "/", redirectPage(site, `${site.base}${context.defaultLanguage}/`, context.defaultLanguage));
 
+    // `/<language>/<section>/` opens the first page of that section.
     for (const {id} of context.languages) {
-        const first = firstOf(id);
-        if (first) writePage(target, `/${id}/docs/`, redirectPage(site, `${site.base}${id}/docs/${first.slug}/`, id));
+        for (const section of context.sections ?? [{id: "docs"}]) {
+            const first = docsOf(context, id).find((page) => page.section === section.id);
+            if (first) {
+                writePage(target, `/${id}/${section.id}/`, redirectPage(
+                    site,
+                    `${site.base}${id}/${section.id}/${first.slug}/`,
+                    id,
+                ));
+            }
+        }
     }
 
     writeFileSync(join(target, "404.html"), missingPage({site, style: themeStyle(site.theme), assets}), "utf8");
@@ -204,7 +211,7 @@ function sitemap(context, routes) {
     const origin = site.url.replace(/\/+$/, "");
     const address = (path) => `${origin}${path.startsWith("/") ? path : `/${path}`}`;
     const alternate = (route, language) => route.kind === "doc"
-        ? `/${language}/docs/${route.slug}/`
+        ? `/${language}/${route.section}/${route.slug}/`
         : route.kind === "page" ? `/${language}/${route.key}/` : `/${language}/`;
 
     const entries = routes.map((route) => {

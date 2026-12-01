@@ -121,7 +121,7 @@ export function SiteShell() {
                         {slots.pageEnd && <slots.pageEnd language={language}/>}
                     </div>
                 </main>
-                <Footer/>
+                {route.kind === "home" && <Footer/>}
             </div>
         </Layout>
     );

@@ -64,6 +64,7 @@ export interface SiteLanguage {
 
 export interface DocSummary {
     slug: string;
+    section: string;
     group: string;
     title: string;
     description: string;
@@ -162,9 +163,12 @@ export const defaultLanguage: string = generated.defaultLanguage;
 export const groups: string[] = generated.groups;
 export const base: string = generated.base;
 export const docs: Record<string, DocSummary[]> = generated.docs;
+export const sections: { id: string; name: string | null }[] = generated.sections?.length
+    ? generated.sections
+    : [{id: "docs", name: null}];
 export const extraPages: { key: string; glyph?: string }[] = generated.extraPages;
 export const data: Record<string, unknown> = generated.data ?? {};
-export const loadPage: (language: string, slug: string) => Promise<{ default: DocPage } | null> = generated.loadPage;
+export const loadPage: (language: string, section: string, slug: string) => Promise<{ default: DocPage } | null> = generated.loadPage;
 export const loadHome: (language: string) => Promise<{ default: HomeContent } | null> = generated.loadHome;
 export const themeModule: ThemeModule = (themeConfig ?? {}) as ThemeModule;
 

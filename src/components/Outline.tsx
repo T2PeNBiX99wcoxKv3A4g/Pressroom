@@ -1,11 +1,13 @@
 /** The outline of the page on screen, with the section being read marked as it goes by. */
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {useCopy, useOutline} from "../app/context";
 
 /** The headings themselves, shared by the desktop column and the phone's panel. */
 export function OutlineList({onPick}: {onPick?: () => void}) {
     const outline = useOutline();
     const [active, setActive] = useState("");
+    const [mark, setMark] = useState({top: 0, height: 0, shown: false});
+    const list = useRef<HTMLUListElement>(null);
 
     useEffect(() => {
         if (outline.length === 0) return;
@@ -26,21 +28,50 @@ export function OutlineList({onPick}: {onPick?: () => void}) {
         return () => observer.disconnect();
     }, [outline]);
 
+    // The bar that follows the heading being read moves between the entries.
+    useEffect(() => {
+        const item = list.current?.querySelector<HTMLElement>(".is-active");
+        if (!item) {
+            setMark((current) => ({...current, shown: false}));
+            return;
+        }
+
+        setMark({top: item.offsetTop, height: item.offsetHeight, shown: true});
+
+        // Keep it inside its own scroller, without moving the page.
+        const scroller = item.closest<HTMLElement>(".pr-outline, .pr-local-nav__panel");
+        if (!scroller) return;
+
+        const itemBox = item.getBoundingClientRect();
+        const box = scroller.getBoundingClientRect();
+
+        if (itemBox.top < box.top) scroller.scrollTo({top: scroller.scrollTop - (box.top - itemBox.top), behavior: "smooth"});
+        else if (itemBox.bottom > box.bottom) scroller.scrollTo({top: scroller.scrollTop + (itemBox.bottom - box.bottom), behavior: "smooth"});
+    }, [active, outline]);
+
     return (
-        <ul className="pr-outline__list">
-            {outline.map((heading) => (
-                <li key={heading.id}
-                    className={heading.depth > 2 ? "pr-outline__item is-nested" : "pr-outline__item"}>
-                    <a
-                        className={active === heading.id ? "is-active" : undefined}
-                        href={`#${heading.id}`}
-                        onClick={onPick}
-                    >
-                        {heading.text}
-                    </a>
-                </li>
-            ))}
-        </ul>
+        <div className="pr-outline__wrap">
+            <span
+                className={mark.shown ? "pr-outline__mark is-visible" : "pr-outline__mark"}
+                style={{transform: `translateY(${mark.top}px)`, height: mark.height}}
+                aria-hidden="true"
+            />
+
+            <ul className="pr-outline__list" ref={list}>
+                {outline.map((heading) => (
+                    <li key={heading.id}
+                        className={heading.depth > 2 ? "pr-outline__item is-nested" : "pr-outline__item"}>
+                        <a
+                            className={active === heading.id ? "is-active" : undefined}
+                            href={`#${heading.id}`}
+                            onClick={onPick}
+                        >
+                            {heading.text}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }
 

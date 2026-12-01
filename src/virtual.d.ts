@@ -10,9 +10,10 @@ declare module "virtual:pressroom/site" {
     export const groups: string[];
     export const base: string;
     export const docs: Record<string, DocSummary[]>;
+    export const sections: { id: string; name: string | null }[];
     export const extraPages: { key: string; glyph?: string }[];
     export const data: Record<string, unknown>;
-    export const loadPage: (language: string, slug: string) => Promise<{
+    export const loadPage: (language: string, section: string, slug: string) => Promise<{
         default: import("./app/data").DocPage
     } | null>;
     export const loadHome: (language: string) => Promise<{ default: import("./app/data").HomeContent } | null>;

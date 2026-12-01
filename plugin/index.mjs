@@ -20,7 +20,8 @@ const PAGE_PREFIX = "virtual:pressroom/page/";
 const HOME_PREFIX = "virtual:pressroom/home/";
 
 const RESOLVED = (id) => `\0${id}`;
-const PAGE_OF = (language, slug) => `${PAGE_PREFIX}${encodeURIComponent(language)}/${encodeURIComponent(slug)}`;
+const PAGE_OF = (language, section, slug) =>
+    `${PAGE_PREFIX}${encodeURIComponent(language)}/${encodeURIComponent(section)}/${encodeURIComponent(slug)}`;
 const HOME_OF = (language) => `${HOME_PREFIX}${encodeURIComponent(language)}`;
 const faviconNames = new Set(["favicon.svg", "favicon.png", "apple-touch-icon.png"]);
 
@@ -55,6 +56,7 @@ function siteModule(ctx) {
             language,
             pages.map((page) => ({
                 slug: page.slug,
+                section: page.section,
                 group: page.group,
                 title: page.title,
                 description: page.description,
@@ -68,7 +70,7 @@ function siteModule(ctx) {
     const loaders = Object.entries(ctx.pages)
         .map(([language, pages]) => {
             const entries = pages
-                .map((page) => `        ${JSON.stringify(page.slug)}: () => import(${JSON.stringify(PAGE_OF(language, page.slug))})`)
+                .map((page) => `        ${JSON.stringify(page.slug)}: () => import(${JSON.stringify(PAGE_OF(language, page.section, page.slug))})`)
                 .join(",\n");
 
             return `    ${JSON.stringify(language)}: {\n${entries}\n    }`;
@@ -89,6 +91,7 @@ export const groups = ${serialise(ctx.groups)};
 export const base = ${JSON.stringify(ctx.site.base)};
 export const docs = ${serialise(meta)};
 export const extraPages = ${serialise(ctx.site.pages)};
+export const sections = ${serialise(ctx.sections ?? [{id: "docs", name: null}])};
 export const data = ${serialise(ctx.site.data ?? {})};
 export const previews = ${JSON.stringify(true)};
 
@@ -101,7 +104,7 @@ ${homeLoaders}
 };
 
 /** One page of documentation, loaded as its own chunk so navigation never waits for the whole site. */
-export function loadPage(language, slug) {
+export function loadPage(language, section, slug) {
     return loaders[language]?.[slug]?.() ?? Promise.resolve(null);
 }
 
@@ -226,9 +229,9 @@ export function pressroom(options = {}) {
             }
 
             if (virtual.startsWith(PAGE_PREFIX)) {
-                const [language, slug] = virtual.slice(PAGE_PREFIX.length).split("/");
-                const page = (await ctx()).pages[decodeURIComponent(language)]
-                    ?.find((entry) => entry.slug === decodeURIComponent(slug));
+                const [language, section, slug] = virtual.slice(PAGE_PREFIX.length).split("/");
+                const page = (await ctx()).pages[decodeURIComponent(language)]?.find((entry) =>
+                    entry.slug === decodeURIComponent(slug) && entry.section === decodeURIComponent(section));
 
                 if (!page) return `export default null;`;
                 return pageModule(page);

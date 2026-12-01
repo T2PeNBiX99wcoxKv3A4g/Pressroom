@@ -1,9 +1,9 @@
 /** Where a URL points, and how a site URL is built. Pure functions, shared by the browser and the build. */
-import {base, defaultLanguage, docs, extraPages, languages} from "./data";
+import {base, defaultLanguage, docs, extraPages, languages, sections} from "./data";
 
 export type Route =
     | { kind: "home"; language: string; path: string }
-    | { kind: "doc"; language: string; slug: string; path: string }
+    | { kind: "doc"; language: string; section: string; slug: string; path: string }
     | { kind: "page"; language: string; key: string; path: string }
     | { kind: "redirect"; to: string }
     | { kind: "notfound"; language: string; path: string; requested: string };
@@ -32,16 +32,19 @@ export function homePath(language: string) {
     return `/${language}/`;
 }
 
-export function docPath(language: string, slug: string) {
-    return `/${language}/docs/${slug}/`;
+/** `/en-US/<section>/<page>/`, where a site without sections uses `docs`. */
+export function docPath(language: string, section: string, slug: string) {
+    return `/${language}/${section}/${slug}/`;
 }
 
 export function pagePath(language: string, key: string) {
     return `/${language}/${key}/`;
 }
 
-export function firstDoc(language: string) {
-    return docs[language]?.[0] ?? docs[defaultLanguage]?.[0] ?? null;
+/** The first page of a section, which is where `/<language>/<section>/` sends the reader. */
+export function firstDoc(language: string, section = "docs") {
+    const pages = docs[language] ?? docs[defaultLanguage] ?? [];
+    return pages.find((page) => page.section === section) ?? pages[0] ?? null;
 }
 
 /** The route a path names, including the redirects a bare address needs. */
@@ -61,19 +64,23 @@ export function parsePath(pathname: string): Route {
 
     if (rest.length === 0) return {kind: "home", language, path: homePath(language)};
 
-    if (rest[0] === "docs") {
-        const first = firstDoc(language);
+    // The first folder is a section (`docs`, or one the config names); the rest is the page.
+    const section = sections.find((entry) => entry.id === rest[0])?.id;
+
+    if (section) {
         if (rest.length === 1) {
-            return first
-                ? {kind: "redirect", to: docPath(language, first.slug)}
+            const first = firstDoc(language, section);
+
+            return first && first.section === section
+                ? {kind: "redirect", to: docPath(language, section, first.slug)}
                 : {kind: "notfound", language, path: pathname, requested: pathname};
         }
 
         const slug = rest.slice(1).map(decodeURIComponent).join("/");
-        const exists = (docs[language] ?? []).some((entry) => entry.slug === slug);
+        const exists = (docs[language] ?? []).some((entry) => entry.slug === slug && entry.section === section);
 
         return exists
-            ? {kind: "doc", language, slug, path: docPath(language, slug)}
+            ? {kind: "doc", language, section, slug, path: docPath(language, section, slug)}
             : {kind: "notfound", language, path: pathname, requested: pathname};
     }
 
@@ -100,7 +107,7 @@ function customKeys() {
 /** The same page in another language, which every language has because pages fall back to English. */
 export function translate(route: Route, language: string) {
     if (route.kind === "home") return homePath(language);
-    if (route.kind === "doc") return docPath(language, route.slug);
+    if (route.kind === "doc") return docPath(language, route.section, route.slug);
     if (route.kind === "page") return pagePath(language, route.key);
     return homePath(language);
 }
@@ -110,9 +117,9 @@ export function groupLabel(labels: Record<string, string> | undefined, group: st
     return labels?.[group] ?? group;
 }
 
-/** The page before and after this one, over the whole documentation in sidebar order. */
-export function neighbours(language: string, slug: string) {
-    const list = docs[language] ?? [];
+/** The page before and after this one, inside its own section. */
+export function neighbours(language: string, section: string, slug: string) {
+    const list = (docs[language] ?? []).filter((entry) => entry.section === section);
     const index = list.findIndex((entry) => entry.slug === slug);
 
     return {
@@ -120,4 +127,3 @@ export function neighbours(language: string, slug: string) {
         next: index >= 0 && index + 1 < list.length ? list[index + 1] : null,
     };
 }
-

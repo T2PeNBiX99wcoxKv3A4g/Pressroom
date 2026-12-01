@@ -30,7 +30,7 @@ export async function render(path: string): Promise<Rendered | { redirect: strin
     if (route.kind === "redirect") return {redirect: route.to};
 
     const page = route.kind === "doc"
-        ? (await loadPage(route.language, route.slug))?.default ?? null
+        ? (await loadPage(route.language, route.section, route.slug))?.default ?? null
         : null;
     const home = route.kind === "home"
         ? (await loadHome(route.language))?.default ?? null

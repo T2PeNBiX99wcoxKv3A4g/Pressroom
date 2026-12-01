@@ -105,7 +105,7 @@ export function HomePage() {
                         <DownloadIcon/>{home.download ?? "Download"}
                     </a>
                     {first && (
-                        <Link className="pr-button" href={withBase(docPath(language, first.slug))}>
+                        <Link className="pr-button" href={withBase(docPath(language, first.section, first.slug))}>
                             <BookIcon/>{home.documentation ?? "Documentation"}
                         </Link>
                     )}

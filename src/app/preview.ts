@@ -4,7 +4,7 @@ import type {Route} from "./router";
 
 export function previewPath(route: Route) {
     if (route.kind === "home") return `og/${route.language}/home.png`;
-    if (route.kind === "doc") return `og/${route.language}/docs/${route.slug}.png`;
+    if (route.kind === "doc") return `og/${route.language}/${route.section}/${route.slug}.png`;
     if (route.kind === "page") return `og/${route.language}/${route.key}.png`;
 
     return "og.png";

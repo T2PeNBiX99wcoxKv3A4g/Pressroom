@@ -142,8 +142,7 @@ export function createRenderer({resolve, code = {}, externalLinks = true}) {
             },
 
             code(token) {
-                const language = (token.lang ?? "").split(/\s+/)[0] ?? "";
-                return codeBlock(token.text, language, code);
+                return codeBlock(token.text, token.lang ?? "", code);
             },
 
             link(token) {
@@ -169,13 +168,52 @@ export function createRenderer({resolve, code = {}, externalLinks = true}) {
     };
 }
 
-/** Shiki highlights both appearances at once, so the appearance switch needs no second build. */
-function codeBlock(source, language, options) {
-    const label = language || "text";
+/**
+ * The fence info line carries the language plus what VitePress allows: `js{1,3-4} [app.js]` marks
+ * lines, and `// [!code ++]` marks a change. Both are read here and removed before highlighting.
+ */
+function fenceInfo(info = "") {
+    const language = (info.match(/^[\w+#.-]*/)?.[0] ?? "") || "text";
+    const ranges = /\{([\d,\-\s]+)\}/.exec(info);
+    const title = /\[([^\]]+)\]/.exec(info);
+    const lines = new Set();
+
+    for (const part of (ranges?.[1] ?? "").split(",")) {
+        const [from, to] = part.split("-").map((value) => Number(value.trim()));
+        if (!from) continue;
+
+        for (let line = from; line <= (to || from); line++) lines.add(line);
+    }
+
+    return {language, lines, title: title?.[1]?.trim() ?? ""};
+}
+
+/** Reads the `[!code …]` markers and takes them out of the text the reader sees. */
+function decorations(source) {
+    const classes = new Map();
+    const add = (line, name) => classes.set(line, `${classes.get(line) ?? ""} ${name}`.trim());
+
+    const cleaned = source.split("\n").map((text, index) => {
+        const marker = /\s*\/\/\s*\[!code (highlight|\+\+|--|focus|warning|error)\]\s*$/.exec(text);
+        if (!marker) return text;
+
+        const kind = marker[1];
+        add(index + 1, kind === "++" ? "diff add" : kind === "--" ? "diff remove" : kind);
+        return text.slice(0, marker.index);
+    });
+
+    return {source: cleaned.join("\n"), classes};
+}
+
+function codeBlock(source, rawInfo, options) {
+    const {language, lines, title} = fenceInfo(rawInfo);
+    const marked = decorations(source);
+    const label = title || language;
+
     const bar = `<div class="pr-code__bar"><span>${escapeHtml(label)}</span>` +
         `<button class="pr-copy" type="button" data-copy>Copy</button></div>`;
 
-    return `<div class="pr-code">${bar}${highlightSync(source, language, options)}</div>`;
+    return `<div class="pr-code">${bar}${highlightSync(marked.source, language, options, lines, marked.classes)}</div>`;
 }
 
 let ready = null;
@@ -192,7 +230,7 @@ export async function prepare(languages = []) {
     return ready;
 }
 
-function highlightSync(source, language, options) {
+function highlightSync(source, language, options, lines = new Set(), classes = new Map()) {
     const instance = ready;
     if (!instance) return `<pre class="shiki"><code>${escapeHtml(source)}</code></pre>`;
 
@@ -201,6 +239,15 @@ function highlightSync(source, language, options) {
             lang: language || "text",
             themes: {dark: options.dark ?? "github-dark-default", light: options.light ?? "github-light-default"},
             defaultColor: false,
+            transformers: [{
+                line(node, line) {
+                    const names = [lines.has(line) ? "highlighted" : "", classes.get(line) ?? ""]
+                        .filter(Boolean)
+                        .join(" ");
+
+                    if (names) node.properties.class = `line ${names}`;
+                },
+            }],
         });
     } catch {
         return `<pre class="shiki"><code>${escapeHtml(source)}</code></pre>`;

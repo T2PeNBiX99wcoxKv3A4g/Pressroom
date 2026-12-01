@@ -86,7 +86,7 @@ export function Header() {
 
                     {first && (
                         <Link className={route.kind === "doc" ? "pr-nav__link is-active" : "pr-nav__link"}
-                              href={withBase(docPath(language, first.slug))}>
+                              href={withBase(docPath(language, first.section, first.slug))}>
                             <BookIcon/>{nav.docs ?? "Documentation"}
                         </Link>
                     )}

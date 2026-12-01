@@ -11,12 +11,12 @@ registerPageKeys(Object.keys(themeModule.pages ?? {}));
 /** Pages already fetched, so a second visit paints at once. */
 const loaded = new Map<string, Promise<DocPage | null>>();
 
-function remember(language: string, slug: string) {
-    const key = `${language}/${slug}`;
+function remember(language: string, section: string, slug: string) {
+    const key = `${language}/${section}/${slug}`;
     let entry = loaded.get(key);
 
     if (!entry) {
-        entry = loadPage(language, slug).then((module) => module?.default ?? null);
+        entry = loadPage(language, section, slug).then((module) => module?.default ?? null);
         loaded.set(key, entry);
     }
 
@@ -122,7 +122,7 @@ export function SiteProvider({
         if (next.kind === "doc") {
             setPending(true);
 
-            void remember(next.language, next.slug).then((body) => {
+            void remember(next.language, next.section, next.slug).then((body) => {
                 if (!body) {
                     window.location.assign(url.href);
                     return;
@@ -171,7 +171,7 @@ export function SiteProvider({
 
         try {
             const next = parsePath(new URL(href, window.location.href).pathname);
-            if (next.kind === "doc") void remember(next.language, next.slug).catch(() => null);
+            if (next.kind === "doc") void remember(next.language, next.section, next.slug).catch(() => null);
             if (next.kind === "home") void rememberHome(next.language).catch(() => null);
         } catch {
             // A malformed address is the link's problem, not the page's.
@@ -206,7 +206,7 @@ export function SiteProvider({
         languages,
         base,
         groupLabel: (group: string) => groupLabel(labels.docs, group),
-        neighbours: (slug: string) => neighbours(language, slug),
+        neighbours: (slug: string) => neighbours(language, page?.section ?? "docs", slug),
         headCollector: collector,
     }), [collector, home, language, labels, navigate, page, pending, prefetch, route, setLanguage]);
 

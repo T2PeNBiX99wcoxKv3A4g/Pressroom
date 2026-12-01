@@ -147,6 +147,7 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `releases` | `<repository>/releases/latest` | Where Download points |
 | `defaultLanguage` | first `labels` key | The language the site opens in, and the fallback for pages |
 | `groups` | `[]` | The sidebar: `{id, docs: [slug, …]}`; a group's text comes from `labels.docs` |
+| `sections` | `[]` | Several documentation trees: `[{id, name, groups}]`, each at `/<language>/<id>/<page>/` |
 | `pages` | `[]` | Extra routes: `{key}` registered in `theme/index.mjs` |
 | `search` | `true` | Builds the search index |
 | `lastUpdated` | `false` | Reads each page's commit date with git |
@@ -248,6 +249,26 @@ theme/Downloads.tsx  a component used by `pages`
 theme/custom.css      overrides, and classes for the HTML written in a page
 (theme/custom.scss works the same)
 ```
+
+## Several documentation trees
+
+A site may carry more than one documentation tree — one per package, add-on or product — each with its
+own sidebar and its own pages:
+
+```js
+sections: [
+    {id: "localization", name: "Localization", groups: [{id: "start", docs: ["Overview", "Keys"]}]},
+    {id: "utils", name: "Utils", groups: [{id: "start", docs: ["Overview", "Patches"]}]},
+],
+```
+
+The pages live in one folder per section (`docs/en-US/localization/Overview.md`), the addresses carry
+the section (`/en-US/localization/Keys/`), and the sidebar lists the open tree with the others above it.
+Previous/next stay inside the tree. A site with a single `groups` list keeps `/en-US/docs/<page>/` and
+flat files.
+
+The footer is drawn on the landing page only; a project that wants it everywhere can put its own in
+`slots.footer`.
 
 ## A page of your own
 

@@ -96,7 +96,7 @@ function jsonLd(route: Route, page: DocPage | null, language: string, labels: Re
                 headline: page.title,
                 description,
                 image,
-                url: absolute(docPath(language, page.slug)),
+                url: absolute(docPath(language, page.section, page.slug)),
                 inLanguage: language,
                 ...(page.lastUpdated ? {dateModified: page.lastUpdated} : {}),
                 isPartOf: {"@type": "WebSite", name: site.name, url: absolute(homePath(language))},
