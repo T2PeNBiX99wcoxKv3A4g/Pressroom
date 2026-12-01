@@ -28,6 +28,8 @@ $narrow: 940px; // below this the bar and the sidebar fold
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+
+  transition: color 160ms ease;
 }
 
 /* Pressroom's own stylesheet: one theme, painted from the variables the build writes into the head. */
@@ -975,7 +977,7 @@ h4 {
   cursor: pointer;
 
   &:hover {
-    color: var(--pr-text-soft);
+    color: var(--pr-text);
   }
 
   svg {
@@ -1011,12 +1013,13 @@ h4 {
   color: var(--pr-text-soft);
   font-size: 0.85rem;
   line-height: 1.4;
-  transition: background 120ms ease, color 120ms ease;
+  transition: background 140ms ease, color 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pr-sidebar__link:hover {
   color: var(--pr-text);
   background: color-mix(in srgb, var(--pr-accent) 8%, transparent);
+  transform: translateX(2px);
 }
 
 .pr-sidebar__link.is-active {
@@ -1091,9 +1094,14 @@ h4 {
   padding: 4px 0 4px 12px;
   color: var(--pr-text-soft);
   line-height: 1.4;
+  transition: color 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pr-outline__item a:hover,
+.pr-outline__item a:hover {
+  color: var(--pr-accent);
+  transform: translateX(2px);
+}
+
 .pr-outline__item a.is-active {
   color: var(--pr-accent);
 }
