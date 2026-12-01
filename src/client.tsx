@@ -1,5 +1,5 @@
 /** The browser's entry: picks up the page the HTML already shows, then takes over. */
-import "./theme.css";
+import "./theme.scss";
 
 import React from "react";
 import {createRoot, hydrateRoot} from "react-dom/client";
@@ -34,5 +34,6 @@ async function boot() {
 }
 
 void boot();
+
 
 

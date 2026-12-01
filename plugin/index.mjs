@@ -123,7 +123,7 @@ function styleFiles(directory) {
     for (const entry of readdirSync(directory, {withFileTypes: true})) {
         const path = join(directory, entry.name);
         if (entry.isDirectory()) found.push(...styleFiles(path));
-        else if (entry.name.endsWith(".css")) found.push(path);
+        else if (/\.(css|scss)$/.test(entry.name)) found.push(path);
     }
 
     return found.sort();
@@ -131,7 +131,7 @@ function styleFiles(directory) {
 
 /**
  * The site's theme module. Every stylesheet under `.pressroom/theme/` is imported first, so a project
- * can drop a `custom.css` beside its components and have it applied, bundled and hashed like the rest.
+ * can drop a `custom.css` (or `.scss`) beside its components and have it applied, bundled and hashed.
  */
 function themeModule(root) {
     const directory = join(root, ".pressroom", "theme");
@@ -324,4 +324,5 @@ export function devShell(entry = clientEntry, style = "") {
 </html>
 `;
 }
+
 

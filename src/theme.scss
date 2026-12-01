@@ -1,3 +1,35 @@
+// Pressroom's stylesheet.
+//
+// Everything a site can change — colours, fonts, the width of the page — arrives as a custom property
+// written by `config/style.mjs`. What lives here is the part that does not change between sites.
+
+$wide: 1200px;   // below this the outline column is dropped
+$split: 880px;   // above this the popup puts its picture beside the text
+$narrow: 940px;  // below this the bar and the sidebar fold
+
+/// Everything below `${size}`.
+@mixin upto($size) {
+    @media (max-width: $size) {
+        @content;
+    }
+}
+
+/// Everything above `${size}`.
+@mixin from($size) {
+    @media (min-width: $size) {
+        @content;
+    }
+}
+
+/// A small uppercase label: a sidebar group, the outline, the search hints.
+@mixin label {
+    color: var(--pr-text-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 /* Pressroom's own stylesheet: one theme, painted from the variables the build writes into the head. */
 
 *,
@@ -435,7 +467,7 @@ h4 {
     margin: 0;
 }
 
-@media (min-width: 880px) {
+@include from($split) {
     .pr-popup {
         grid-template-columns: 560px minmax(0, 1fr);
     }
@@ -619,13 +651,10 @@ h4 {
 }
 
 .pr-sidebar__title {
+    @include label;
+
     margin: 0 0 6px;
     padding: 0 10px;
-    color: var(--pr-text-muted);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .pr-sidebar__link {
@@ -678,12 +707,9 @@ h4 {
 }
 
 .pr-outline__title {
+    @include label;
+
     margin: 0 0 8px;
-    color: var(--pr-text-muted);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .pr-outline ul {
@@ -1142,12 +1168,9 @@ h4 {
 }
 
 .pr-search__hint {
+    @include label;
+
     padding: 8px 10px 2px;
-    color: var(--pr-text-muted);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .pr-search__empty {
@@ -1193,7 +1216,7 @@ h4 {
 
 /* ---------- narrow screens ---------- */
 
-@media (max-width: 1200px) {
+@include upto($wide) {
     .pr-layout {
         grid-template-columns: var(--pr-sidebar) minmax(0, 1fr);
     }
@@ -1203,7 +1226,7 @@ h4 {
     }
 }
 
-@media (max-width: 940px) {
+@include upto($narrow) {
     .pr-header__inner {
         flex-wrap: wrap;
         gap: 8px 12px;

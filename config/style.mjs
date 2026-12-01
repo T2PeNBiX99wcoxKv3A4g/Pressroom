@@ -1,5 +1,5 @@
 // The colour variables a page paints with. This is the only CSS the build generates: the rules
-// themselves are a static file (`src/theme.css`), and this block only turns the `theme` in
+// themselves are a static file (`src/theme.scss`), and this block only turns the `theme` in
 // `config.mjs` into `--pr-*` custom properties.
 //
 // Plain JavaScript so both the browser renderer and the Node build can import the same function.
@@ -36,3 +36,4 @@ export function themeStyle(theme) {
     return `:root{color-scheme:dark;${shared}${variables(theme.dark)}}` +
         `[data-theme="light"]{color-scheme:light;${variables(theme.light)}}`;
 }
+

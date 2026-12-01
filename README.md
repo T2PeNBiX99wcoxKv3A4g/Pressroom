@@ -39,7 +39,7 @@ docs/                       the site; `pressroom dev docs` points here
   .pressroom/               everything a person edits that is not prose
     config.mjs              name, URL, colours, sidebar
     labels.mjs              the text of every language
-    theme/                  optional components, and any .css beside them
+    theme/                  optional components, and any .css or .scss beside them
   en-US/Page.md             the pages of one language
   ja-JP/Page.md
   public/                   icons and files served as they are
@@ -202,7 +202,8 @@ lastUpdated: false
 
 ## The theme folder
 
-`docs/.pressroom/theme/` is optional. Every `.css` in it is bundled after the framework's own sheet;
+`docs/.pressroom/theme/` is optional. Every `.css` or `.scss` in it is bundled after the framework's own
+sheet, so a project can use variables and nesting there;
 `index.mjs` is where anything that is not Markdown joins the site:
 
 ```js
@@ -228,7 +229,8 @@ export default {
 ```
 theme/index.mjs      the theme module above
 theme/Downloads.tsx  a component used by `pages`
-theme/custom.css     overrides, and classes for the HTML written in a page
+theme/custom.css      overrides, and classes for the HTML written in a page
+(theme/custom.scss works the same)
 ```
 
 ## Client API
