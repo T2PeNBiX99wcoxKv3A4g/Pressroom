@@ -1,5 +1,5 @@
 /** The documentation sidebar: one block per group, in the order `config.mjs` lists them. */
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useLayoutEffect, useState} from "react";
 import {useCopy, useDocs, useLanguage, useRouter} from "../app/context";
 import {sections} from "../app/data";
 import {docPath, withBase} from "../app/router";
@@ -69,7 +69,9 @@ export function Sidebar({open = false, onClose}: SidebarProps) {
     };
 
     // The stored folds are applied after the first paint, so the server's markup still matches.
-    useEffect(() => setClosed(readClosed()), []);
+    // Read before the browser paints, so a folded group never shows open for a frame.
+    // On the server the layout effect never runs, and the markup keeps every group open.
+    useLayoutEffect(() => setClosed(readClosed()), []);
 
     return (
         <>
