@@ -41,6 +41,7 @@ function pageModule(page) {
         outline: page.outline,
         html: page.html,
         path: page.path,
+        edit: page.edit,
         remote: page.remote,
         lastUpdated: page.lastUpdated,
         fallback: page.fallback,

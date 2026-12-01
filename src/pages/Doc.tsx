@@ -35,21 +35,31 @@ export function DocPage() {
         return () => window.removeEventListener("keydown", onKey);
     }, [tree, contents]);
 
-    // A page built from a file the repository owns reads the newest copy; the built body stays if that fails.
+    // The body is the HTML the build rendered. A page that comes from a file the repository owns is
+    // read again here, and the newest copy is rendered with the Markdown parser the browser loads
+    // only for such a page — so a changelog written after the last build still reads as a page.
     useEffect(() => {
         setBody(page?.html ?? "");
-        if (!page?.remote) return;
+
+        const remote = page?.remote;
+        if (!remote) return;
 
         const controller = new AbortController();
 
-        fetch(page.remote, {cache: "no-store", signal: controller.signal})
-            .then(async (response) => (response.ok ? (await response.text()).trim() : ""))
-            .then((live) => {
-                if (live) setBody(live);
-            })
-            .catch(() => {
-                // Offline or refused: the copy the build stored remains.
-            });
+        const refresh = async () => {
+            const response = await fetch(remote, {cache: "no-store", signal: controller.signal});
+            if (!response.ok) return;
+
+            const source = (await response.text()).trim();
+            if (!source) return;
+
+            const {marked} = await import("marked");
+            setBody(String(marked.parse(source, {gfm: true, async: false})));
+        };
+
+        refresh().catch(() => {
+            // Offline or refused: the copy the build stored remains.
+        });
 
         return () => controller.abort();
     }, [page]);

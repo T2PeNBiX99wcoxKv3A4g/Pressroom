@@ -40,6 +40,52 @@ export function remoteUrl(repository, path) {
     return raw ? `${raw}/${String(path).replace(/^\//, "")}` : undefined;
 }
 
+/**
+ * The repository this site is checked out in, and how far the site folder sits from its top.
+ * Without git — a tarball, a container image — there is no edit link to build.
+ */
+function repositoryContext(root) {
+    try {
+        const top = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+            cwd: root,
+            encoding: "utf8",
+            stdio: ["ignore", "pipe", "ignore"],
+        }).trim();
+
+        return {prefix: relative(top, root).split(sep).join("/")};
+    } catch {
+        return null;
+    }
+}
+
+/** The branch a reader would edit on; Actions checks out a detached HEAD, so its ref name wins. */
+function branchName(root) {
+    if (process.env.GITHUB_REF_NAME) return process.env.GITHUB_REF_NAME;
+
+    try {
+        return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], {
+            cwd: root,
+            encoding: "utf8",
+            stdio: ["ignore", "pipe", "ignore"],
+        }).trim();
+    } catch {
+        return "main";
+    }
+}
+
+/** `Site/docs` + `../../CHANGELOG.md` -> `CHANGELOG.md`, so a file above the site still resolves. */
+function joinRepositoryPath(prefix, path) {
+    const parts = [];
+
+    for (const part of `${prefix}/${path}`.split("/")) {
+        if (!part || part === ".") continue;
+        if (part === "..") parts.pop();
+        else parts.push(part);
+    }
+
+    return parts.join("/");
+}
+
 /** When the file was last committed, for the "last updated" line. Missing git is not an error. */
 function gitDate(root, file) {
     try {
@@ -157,6 +203,23 @@ export async function loadSite(path = process.cwd()) {
         resolve: resolveLink,
     });
 
+    // The edit link of a page: an explicit pattern wins, otherwise it is derived from the
+    // repository, the branch and how deep the site folder sits in the checkout, so a project only
+    // names its `repository` for the link to appear.
+    const editLink = site.editLink;
+    const editPattern = editLink && typeof editLink === "object" ? editLink.pattern ?? null : null;
+    const editContext = editLink && !editPattern && site.repository ? repositoryContext(root) : null;
+    const editBranch = editContext ? branchName(root) : null;
+
+    const editAddress = (path) => {
+        if (!editLink) return undefined;
+        if (editPattern) return editPattern.replace(":path", path);
+        if (!editContext) return undefined;
+
+        const file = joinRepositoryPath(editContext.prefix, path);
+        return `${site.repository.replace(/\/+$/, "")}/edit/${editBranch}/${file}`;
+    };
+
     const compiled = {};
     for (const language of languageIds) {
         compiled[language] = [];
@@ -173,6 +236,7 @@ export async function loadSite(path = process.cwd()) {
             }
 
             const result = await compileFile(file, language);
+            const path = relative(root, file).split(sep).join("/");
             const fromSource = source !== null && file === source;
 
             compiled[language].push({
@@ -187,9 +251,12 @@ export async function loadSite(path = process.cwd()) {
                 text: result.text,
                 sections: result.sections,
                 file,
-                path: relative(root, file).split(sep).join("/"),
-                fallback: file === fallbackFile && language !== defaultLanguage,
+                path,
+                edit: editAddress(path),
+                // A file kept outside the site folder is read again in the browser, so a release
+                // that lands after the last build still shows its text.
                 remote: fromSource ? remoteUrl(site.repository, page.remote) : undefined,
+                fallback: file === fallbackFile && language !== defaultLanguage,
                 lastUpdated: site.lastUpdated && result.lastUpdated !== null
                     ? (result.lastUpdated ?? gitDate(root, file))
                     : null,

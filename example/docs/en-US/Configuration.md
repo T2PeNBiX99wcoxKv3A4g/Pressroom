@@ -27,12 +27,14 @@ it with Node before Vite does anything, and anything that can be computed can be
 | `data` | Anything a page needs that is not text; the config computes it, the page reads it. |
 | `search` | Builds the search index (default `true`). |
 | `lastUpdated` | Reads the commit date of every page with git. |
-| `editLink` | `{pattern, text}`; `:path` becomes the page's file. |
-| `feedback` | `true`, `false`, or `{url, label}`: the "found a mistake" link under a page. |
+| `editLink` | On when the site has a `repository`: it derives `<repository>/edit/<branch>/<file>`. `{pattern, text}` writes the address itself, `false` leaves it out. |
+| `feedback` | On when the site has a `repository`: the "found a mistake" link. `{url, label}` points it elsewhere, `false` leaves it out. |
 | `og` | `{enabled, image?, template?}` for the preview pictures. |
 | `theme` | `{preset, accent, radius, dark, light, code}`. |
 
-The languages are the keys of `docs/.pressroom/labels.mjs`, not a field here.
+The languages are the keys of `docs/.pressroom/labels.mjs`, not a field here. The entry page picks
+the one a reader has not chosen: their remembered choice, then the browser's own languages, then the
+default.
 
 ## The sidebar
 
@@ -77,8 +79,8 @@ sources: {
 ```
 
 `file` builds the page from a file that already exists, so a changelog written by a release workflow is
-not copied into the site. `remote` is read in the browser, so a site built a release ago still shows
-the newest text; the built copy is what a failed request leaves on screen.
+not copied into the site. `remote` is read in the browser: the built body paints at once, the newest
+text replaces it when the request is answered, and a failed request leaves the built copy on screen.
 
 ## Colours
 

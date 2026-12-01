@@ -179,6 +179,13 @@ export function SiteProvider({
     }, []);
 
     const setLanguage = useCallback((next: string) => {
+        // A picked language is the one the entry page sends the reader back to.
+        try {
+            window.localStorage.setItem("pressroom.language", next);
+        } catch {
+            // Storage refused: the address itself still carries the language.
+        }
+
         navigate(withBase(translate(route, next)));
     }, [navigate, route]);
 

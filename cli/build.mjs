@@ -69,8 +69,14 @@ export async function build({root, outDir}) {
         await server.close();
     }
 
-    // 3. The addresses that only send the reader somewhere else.
-    writePage(target, "/", redirectPage(site, `${site.base}${context.defaultLanguage}/`, context.defaultLanguage));
+    // 3. The addresses that only send the reader somewhere else. The entry page also reads the
+    // reader's language: a remembered choice, then the browser's own, then the default.
+    writePage(target, "/", redirectPage(
+        site,
+        `${site.base}${context.defaultLanguage}/`,
+        context.defaultLanguage,
+        {languages: context.languages.map((entry) => entry.id), defaultLanguage: context.defaultLanguage},
+    ));
 
     // `/<language>/<section>/` opens the first page of that section.
     for (const {id} of context.languages) {
@@ -140,8 +146,11 @@ function writePage(target, path, html) {
 }
 
 /** A small page that sends the reader on without JavaScript and without a full site. */
-function redirectPage(site, target, language) {
-    const absolute = `${site.url.replace(/\/$/, "")}${target}`;
+function redirectPage(site, target, language, choose = null) {
+    // `target` already carries the base, so the absolute form is resolved against the site's own
+    // address instead of concatenating the two.
+    const absolute = site.url ? new URL(target, site.url).href : target;
+    const script = choose ? languageScript(choose, site.base) : `location.replace(${JSON.stringify(target)} + location.hash)`;
 
     return `<!doctype html>
 <html lang="${language}">
@@ -154,10 +163,64 @@ function redirectPage(site, target, language) {
 </head>
 <body>
 <p><a href="${target}">${site.name}</a></p>
-<script>location.replace(${JSON.stringify(target)} + location.hash)</script>
+<script>${script}</script>
 </body>
 </html>
 `;
+}
+
+/**
+ * The entry page's language: a remembered choice first, then the browser's own list — matched by
+ * tag, then region, then the script a Chinese tag names — and the site's default last. Written out
+ * here because it runs before any bundle does.
+ */
+function languageScript({languages, defaultLanguage}, base) {
+    return `(function () {
+    var available = ${JSON.stringify(languages)};
+    var fallback = ${JSON.stringify(defaultLanguage)};
+    var chosen = "";
+
+    function match(tag) {
+        if (!tag) return "";
+        tag = String(tag).toLowerCase();
+
+        for (var i = 0; i < available.length; i++) {
+            if (available[i].toLowerCase() === tag) return available[i];
+        }
+
+        var parts = tag.split("-");
+
+        if (parts[0] === "zh") {
+            // An explicit script wins over a region: zh-Hans-HK is simplified even though HK is not.
+            var script = parts.indexOf("hant") >= 0 ? true : (parts.indexOf("hans") >= 0 ? false : null);
+            var hant = script !== null
+                ? script
+                : parts.indexOf("tw") >= 0 || parts.indexOf("hk") >= 0 || parts.indexOf("mo") >= 0;
+
+            for (var j = 0; j < available.length; j++) {
+                var id = available[j].toLowerCase();
+                if (id === (hant ? "zh-hant" : "zh-hans")) return available[j];
+            }
+        }
+
+        for (var k = 0; k < available.length; k++) {
+            if (available[k].toLowerCase().split("-")[0] === parts[0]) return available[k];
+        }
+
+        return "";
+    }
+
+    var stored = null;
+    try { stored = localStorage.getItem("pressroom.language"); } catch (error) {}
+    var preferred = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    // A remembered choice comes first; a site that does not offer it falls back to the browser's own list.
+    var wanted = stored ? [stored].concat(preferred) : preferred;
+
+    for (var index = 0; index < wanted.length && !chosen; index++) chosen = match(wanted[index]);
+    if (!chosen) chosen = fallback;
+
+    location.replace(${JSON.stringify(base)} + chosen + "/" + location.hash);
+})();`;
 }
 
 /** The 404 a host serves for an address that was never built. */

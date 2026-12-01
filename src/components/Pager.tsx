@@ -15,7 +15,8 @@ export function Pager() {
     if (!page) return null;
 
     const {previous, next} = findNeighbours(language, page.section, page.slug);
-    const edit = site.editLink?.pattern.replace(":path", page.path ?? `docs/${language}/${page.slug}.md`);
+    const edit = page.edit;
+    const editText = (typeof site.editLink === "object" ? site.editLink?.text : null);
     const feedback = site.feedback;
     const issue = feedback && (typeof feedback === "object" && feedback.url
         ? feedback.url
@@ -46,7 +47,7 @@ export function Pager() {
                     {page.lastUpdated && <span>{theme.lastUpdated ?? "Last updated"} {page.lastUpdated}</span>}
                     {edit && (
                         <a href={edit} target="_blank" rel="noreferrer">
-                            {site.editLink?.text ?? theme.editLink ?? "Edit this page"}<ExternalIcon/>
+                            {editText ?? theme.editLink ?? "Edit this page"}<ExternalIcon/>
                         </a>
                     )}
                     {issue && (

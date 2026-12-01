@@ -40,7 +40,7 @@ before any JavaScript arrives, and moving between pages still does not reload th
 | **JavaScript config** | `config.mjs` is a script, so the sidebar can be computed from the files on disk |
 | **JavaScript labels** | one `labels.mjs` holds every language; pages fall back to the default language |
 | **Per-page previews** | a 1200×630 picture is drawn for every page and language, from the site's own theme |
-| **Markdown at build time** | tables, code (Shiki), asides and anchors; the browser ships no Markdown parser |
+| **Markdown at build time** | tables, code (Shiki), asides and anchors; a page that re-reads a file from the repository loads a small Markdown chunk in the browser instead |
 
 ## Requirements
 
@@ -94,6 +94,10 @@ export const labels = {
 
 The keys of `labels` are the languages, in the order the picker shows them; the first one is the
 default and the fallback for a page a translation has not reached yet.
+
+The entry page picks the language for a reader who has not chosen one: a remembered choice first,
+then what the browser asks for (`navigator.languages`, matched by tag, region and, for Chinese, by
+script), then the default. Picking one in the header remembers it for the next visit.
 
 A label may carry a link written the Markdown way, and the home page draws it as one:
 
@@ -165,8 +169,8 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `pages` | `[]` | Extra routes: `{key}` registered in `theme/index.mjs` |
 | `search` | `true` | Builds the search index |
 | `lastUpdated` | `false` | Reads each page's commit date with git |
-| `editLink` | `null` | `{pattern, text}`; `:path` becomes the page's file |
-| `feedback` | `false` | `true` adds a "found a mistake? open an issue" link; `{url, label}` points it elsewhere |
+| `editLink` | on | `true` derives `<repository>/edit/<branch>/<file>`; `{pattern, text}` writes the address itself, with `:path` as the page's file; `false` leaves it out |
+| `feedback` | on | `true` adds a "found a mistake? open an issue" link; `{url, label}` points it elsewhere; `false` leaves it out |
 | `og` | `{enabled: true}` | `{enabled, image?, template?}` |
 | `theme` | midnight | `{preset, accent, radius, width, sidebar, dark, light, code}` |
 | `appearance` | `"dark"` | `"dark"`, `"light"` or `"system"` |
@@ -185,6 +189,12 @@ A page may also be built from a file the repository already owns:
 groups: [{id: "history", docs: ["Changelog"]}],
 sources: {Changelog: {file: "../CHANGELOG.md", remote: "main/CHANGELOG.md"}},
 ```
+
+`file` builds the page from a file the repository already owns, so a changelog written by a release
+workflow is not copied into the site. `remote` is read in the browser, so a site built a release ago
+still shows the newest text: the built body paints at once, and the fresh copy replaces it once the
+request is answered and rendered — with the Markdown parser loaded only for such a page. A failed
+request leaves the built copy on screen.
 
 …or simply pass the whole object instead of a function when nothing needs computing.
 

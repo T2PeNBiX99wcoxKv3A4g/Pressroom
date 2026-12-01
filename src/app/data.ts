@@ -49,7 +49,7 @@ export interface SiteConfig {
     appearance: "dark" | "light" | "system";
     search: boolean;
     lastUpdated: boolean;
-    editLink: { pattern: string; text?: string } | null;
+    editLink: { pattern?: string; text?: string } | true | null;
     /** A "found a mistake" link under a page; `false` leaves it out. */
     feedback: boolean | { url?: string; label?: string };
     credits: { url: string; text?: string } | null;
@@ -78,6 +78,9 @@ export interface DocSummary {
 export interface DocPage extends DocSummary {
     html: string;
     path: string;
+    /** Where the file is edited, resolved by the build; absent when the site has no repository. */
+    edit?: string;
+    /** The raw file in the repository, read again in the browser when the page came from `sources`. */
     remote?: string;
 }
 

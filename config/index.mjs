@@ -226,8 +226,11 @@ export function defineSite(site = {}) {
         appearance: site.appearance ?? "dark",
         search: site.search ?? true,
         lastUpdated: site.lastUpdated ?? false,
-        editLink: site.editLink ?? null,
-        feedback: site.feedback ?? false,
+        // The three links under a page: where the file is edited, and where a mistake is reported.
+        // Both are on by default when the site names its repository — a typo is easiest to report
+        // where the file lives — and `false` turns either off.
+        editLink: site.editLink ?? (site.repository ? true : null),
+        feedback: site.feedback ?? Boolean(site.repository),
         // The older sites name a credit by URL and write the sentence in the labels; both shapes work.
         credits: site.credits ?? (site.creditsUrl ? {url: site.creditsUrl} : null),
         creditsUrl: site.creditsUrl ?? null,
