@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.1.1..v0.2.0) - 2026-12-01
+
+### ⛰️  Features
+
+- *(page)* Footer links, a live changelog, and a language for a first visit - ([a6fd284](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/a6fd284023da66797f43add190160d681e998c95))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([138248a](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/138248a691a47ad137c399f19724292f46f16438))
+
+
 ## [0.1.1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.1.0..v0.1.1) - 2026-12-01
 
 ### 🐛 Bug Fixes
