@@ -26,6 +26,7 @@ Pressroom 是一个面向项目文档的静态站点生成器。你写 Markdown 
 - **前后页**：按侧边栏顺序的上一页与下一页。
 
 ::: tip 从这里开始
-要搭建站点请读 [开始使用](./Getting-Started.md)，`site.config.mjs` 的全部字段在
+要搭建站点请读 [开始使用](./Getting-Started.md)，`config.mjs` 的全部字段在
 [配置](./Configuration.md)（未翻译的页面以英文显示）。
 :::
+

@@ -1,4 +1,4 @@
-/** A route the project registered in its `theme.mjs`, such as a downloads or changelog page. */
+/** A route the project registered in its `theme/index.mjs`, such as a downloads or changelog page. */
 import React from "react";
 import {useCopy, useRouter} from "../app/context";
 import {themeModule} from "../app/data";
@@ -21,3 +21,4 @@ export function CustomPage() {
         </div>
     );
 }
+

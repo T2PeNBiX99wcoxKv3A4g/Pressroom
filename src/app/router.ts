@@ -86,7 +86,7 @@ export function parsePath(pathname: string): Route {
         : {kind: "notfound", language, path: pathname, requested: pathname};
 }
 
-/** Keys the project registered in its `theme.mjs`, filled in by the provider. */
+/** Keys the project registered in its `theme/index.mjs`, filled in by the provider. */
 let registered = new Set<string>();
 
 export function registerPageKeys(keys: string[]) {
@@ -120,3 +120,4 @@ export function neighbours(language: string, slug: string) {
         next: index >= 0 && index + 1 < list.length ? list[index + 1] : null,
     };
 }
+

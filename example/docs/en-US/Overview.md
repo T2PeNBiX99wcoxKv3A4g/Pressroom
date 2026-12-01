@@ -34,5 +34,5 @@ no opinions about how you write. Pages are Markdown; anything else is a componen
 
 ::: tip Where to start
 Read [Getting started](./Getting-Started.md) to build the site, or [Configuration](./Configuration.md)
-to see everything `site.config.mjs` accepts.
+to see everything `config.mjs` accepts.
 :::

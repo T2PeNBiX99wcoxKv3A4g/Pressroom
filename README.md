@@ -5,7 +5,7 @@ navigation, labels in JavaScript, and a preview picture drawn for every page.
 
 ```bash
 npm install @t2penbix99wcoxkv3a4g/pressroom react react-dom
-npx pressroom dev
+npx pressroom dev docs
 ```
 
 ---
@@ -22,74 +22,70 @@ before any JavaScript arrives, and moving between pages still does not reload th
 | --- | --- |
 | **Real URLs** | `/en-US/docs/Getting-Started/` — canonical, `hreflang`, Open Graph and JSON-LD already in the file |
 | **Prefetched pages** | a link is fetched on hover or focus, so the next page is already here |
-| **JavaScript labels** | `i18n/<language>.mjs`, comments and template strings allowed; pages fall back to the default language |
+| **JavaScript config** | `config.mjs` is a script, so the sidebar can be computed from the files on disk |
+| **JavaScript labels** | one `labels.mjs` holds every language; pages fall back to the default language |
 | **Per-page previews** | a 1200×630 picture is drawn for every page and language, from the site's own theme |
 | **Markdown at build time** | tables, code (Shiki), asides and anchors; the browser ships no Markdown parser |
-| **Deployment free** | `dist/` is plain files, GitHub Pages included |
 
 ## Requirements
 
 - Node.js 20 or newer
 - React 19 and React DOM 19 (peer dependencies)
 
-## A site in four files
+## A site is three things
 
 ```
-site.config.mjs        name, URL, languages, page list, colours
-i18n/en-US.mjs         the labels of one language
-docs/en-US/Page.md     the pages themselves
-public/                icons and files served as they are
+docs/                       the site; `pressroom dev docs` points here
+  .pressroom/               everything a person edits that is not prose
+    config.mjs              name, URL, colours, sidebar
+    labels.mjs              the text of every language
+    theme/                  optional components, and any .css beside them
+  en-US/Page.md             the pages of one language
+  ja-JP/Page.md
+  public/                   icons and files served as they are
 ```
 
 ```js
-// site.config.mjs
+// docs/.pressroom/config.mjs
 import {defineSite} from "@t2penbix99wcoxkv3a4g/pressroom";
 
-export default defineSite({
+export default defineSite(({pages}) => ({
     name: "MyApp",
     url: "https://user.github.io/MyApp/",
-    languages: ["en-US", "ja-JP"],
-    defaultLanguage: "en-US",
-    docs: [
-        {slug: "Overview", group: "start"},
-        {slug: "Guide", group: "guide"},
+    groups: [
+        {id: "start", docs: ["Overview", "Installation"]},
+        {id: "guide", docs: pages["en-US"].filter((slug) => !["Overview", "Installation"].includes(slug))},
     ],
-});
+}));
 ```
 
+`defineSite` hands over what the build found: `pages` (the Markdown files of each language, without
+`.md`), `title` (a page's H1), `languages` and `root`. Anything that can be computed can be written
+down once instead of repeated.
+
 ```js
-// i18n/en-US.mjs
-export default {
-    language: "English",
-    nav: {home: "Home", docs: "Documentation", github: "GitHub"},
-    docs: {start: "Getting started", guide: "Guide"},
-    footer: "Released under the MIT License.",
-    theme: {
-        outline: "On this page",
-        previous: "Previous",
-        next: "Next",
-        search: "Search",
-        appearance: "Appearance",
-        language: "Language",
-        menu: "Menu",
-        notFound: "This page does not exist.",
+// docs/.pressroom/labels.mjs
+export const labels = {
+    "en-US": {
+        language: "English",
+        nav: {home: "Home", docs: "Documentation", github: "GitHub"},
+        docs: {start: "Getting started", guide: "Guide"},
+        theme: {outline: "On this page", previous: "Previous", next: "Next"},
+        home: {tagline: "One line under the name.", download: "Download"},
     },
-    home: {
-        tagline: "One line under the name.",
-        download: "Download",
-        documentation: "Documentation",
-        whatTitle: "What it is",
-        whatText: "A paragraph about the project.",
-    },
+    "ja-JP": {language: "日本語", /* … */},
 };
 ```
+
+The keys of `labels` are the languages, in the order the picker shows them; the first one is the
+default and the fallback for a page a translation has not reached yet.
 
 ```json
 {
   "scripts": {
-    "dev": "pressroom dev",
-    "build": "pressroom build",
-    "preview": "pressroom preview"
+    "dev": "pressroom dev docs",
+    "build": "pressroom build docs",
+    "preview": "pressroom preview docs"
   }
 }
 ```
@@ -100,28 +96,33 @@ export default {
 
 | Command | What it does |
 | --- | --- |
-| `pressroom dev [root]` | The site with hot reload (`--port`, `--host`) |
-| `pressroom build [root]` | Writes `dist/`: one HTML file per page, the assets, the previews, the sitemap |
-| `pressroom preview [root]` | Serves `dist/` at its base path, the way a static host does |
-| `pressroom og [root]` | Redraws the preview images of an existing build |
+| `pressroom dev [dir]` | The site with hot reload (`--port`, `--host`) |
+| `pressroom build [dir]` | Writes `docs/.pressroom/dist`: one HTML file per page, the assets, the previews, the sitemap |
+| `pressroom preview [dir]` | Serves that folder at its base path, the way a static host does |
+| `pressroom og [dir]` | Redraws the preview images of an existing build |
 
-`root` defaults to the current directory and must hold `site.config.mjs`.
+`dir` defaults to the current directory, and descends into `docs/` when that is where `.pressroom/`
+lives, so `pressroom dev` and `pressroom dev docs` both work from the project root.
 
 ## What the build writes
 
 ```
-dist/index.html                      redirect to /<defaultLanguage>/
-dist/en-US/index.html                the home page
-dist/en-US/docs/Overview/index.html  one page
-dist/en-US/docs/index.html           redirect to the first page
-dist/en-US/downloads/index.html      a page registered in theme.mjs
-dist/404.html
-dist/sitemap.xml                     every page and language, with hreflang alternates
-dist/robots.txt                      unless public/robots.txt exists
-dist/og/en-US/docs/Overview.png      the page's preview picture
-dist/og.png                          the default-language home picture
-dist/assets/*                        content-hashed JavaScript and CSS
+docs/.pressroom/dist/index.html                      redirect to /<defaultLanguage>/
+docs/.pressroom/dist/en-US/index.html                the home page
+docs/.pressroom/dist/en-US/docs/Overview/index.html  one page
+docs/.pressroom/dist/en-US/docs/index.html           redirect to the first page
+docs/.pressroom/dist/en-US/downloads/index.html      a page registered in theme/index.mjs
+docs/.pressroom/dist/404.html
+docs/.pressroom/dist/sitemap.xml                     every page and language, with hreflang alternates
+docs/.pressroom/dist/robots.txt                      unless public/robots.txt exists
+docs/.pressroom/dist/favicon.svg
+docs/.pressroom/dist/favicon.png
+docs/.pressroom/dist/apple-touch-icon.png
+docs/.pressroom/dist/og/en-US/docs/Overview.png      the page's preview picture
+docs/.pressroom/dist/assets/*                        content-hashed JavaScript and CSS
 ```
+
+`--out-dir` writes somewhere else.
 
 ## Configuration
 
@@ -136,15 +137,14 @@ dist/assets/*                        content-hashed JavaScript and CSS
 | `favicon` | `icon` | The tab icon; the build writes an SVG, a 32px PNG and a 180px touch icon |
 | `repository` | `""` | The GitHub link, and where the version badge reads |
 | `releases` | `<repository>/releases/latest` | Where Download points |
-| `languages` | every file in `i18n/` | Language ids, in the picker's order |
-| `defaultLanguage` | first language | The language the site opens in, and the fallback for pages |
-| `docs` | `[]` | The page list: `{slug, group, source?, remote?}` |
-| `pages` | `[]` | Extra routes: `{key}` registered in `theme.mjs` |
+| `defaultLanguage` | first `labels` key | The language the site opens in, and the fallback for pages |
+| `groups` | `[]` | The sidebar: `{id, docs: [slug, …]}`; a group's text comes from `labels.docs` |
+| `pages` | `[]` | Extra routes: `{key}` registered in `theme/index.mjs` |
 | `search` | `true` | Builds the search index |
 | `lastUpdated` | `false` | Reads each page's commit date with git |
 | `editLink` | `null` | `{pattern, text}`; `:path` becomes the page's file |
 | `og` | `{enabled: true}` | `{enabled, image?, template?}` |
-| `theme` | midnight | `{preset, accent, radius, dark, light, code}` |
+| `theme` | midnight | `{preset, accent, radius, width, sidebar, dark, light, code}` |
 | `appearance` | `"dark"` | `"dark"`, `"light"` or `"system"` |
 | `screenshots` | `{}` | `{main, popup, gallery: [{src, alt}]}` for the home page |
 | `platforms` | `[]` | `{name, note}` cards in the install panel |
@@ -158,13 +158,11 @@ dist/assets/*                        content-hashed JavaScript and CSS
 A page may also be built from a file the repository already owns:
 
 ```js
-docs: [
-    {slug: "Changelog", group: "history", source: "../CHANGELOG.md", remote: "main/CHANGELOG.md"},
-]
+groups: [{id: "history", docs: ["Changelog"]}],
+sources: {Changelog: {file: "../CHANGELOG.md", remote: "main/CHANGELOG.md"}},
 ```
 
-`remote` is read again in the browser, so a site built a release ago still shows the newest changelog;
-the built copy is what a failed request leaves on screen.
+…or simply pass the whole object instead of a function when nothing needs computing.
 
 ## Pages and Markdown
 
@@ -179,24 +177,27 @@ lastUpdated: false
 ---
 ```
 
-- Links are written as `./Page.md` and resolved at build time. A link to a page that `site.config.mjs`
-  does not list **fails the build** instead of shipping a dead link.
+- Links are written as `./Page.md` and resolved at build time. A link to a page the sidebar lists
+  nowhere **fails the build** instead of shipping a dead link.
 - `##` and `###` headings become the outline; every heading gets an anchor.
 - Code fences are highlighted with Shiki while the site is built, in both appearances at once.
 - Asides: `::: tip A title`, `::: warning`, `::: danger`.
+- Raw HTML passes through, so a class written in a page is styled by `theme/custom.css`.
 - Images go in `public/` and are written as `/icon.svg`.
 - A page missing in a language falls back to the default language and is marked `fallback: true` in
   the data, so a theme can hint at it.
 
-## The theme file
+## The theme folder
 
-`theme.mjs` is optional. It is where anything that is not Markdown joins the site:
+`docs/.pressroom/theme/` is optional. Every `.css` in it is bundled after the framework's own sheet;
+`index.mjs` is where anything that is not Markdown joins the site:
 
 ```js
-import Downloads from "./theme/Downloads.tsx";
+// docs/.pressroom/theme/index.mjs
+import Downloads from "./Downloads.tsx";
 
 export default {
-    // Routes at /<language>/<key>/; list the key in site.config.mjs `pages`.
+    // Routes at /<language>/<key>/; list the key in config.mjs `pages`.
     pages: {downloads: Downloads},
     // Wraps the whole site.
     Layout: ({children}) => <div className="my-site">{children}</div>,
@@ -211,18 +212,10 @@ export default {
 };
 ```
 
-Every `.css` file under `theme/` is imported by that module, so it is bundled with the site, hashed
-and applied after the framework's own sheet:
-
 ```
-theme/custom.css        overrides and classes for the HTML written in a page
-theme/Downloads.tsx     a component used by `pages`
-```
-
-Pages may contain raw HTML. A class written there is styled by `theme/custom.css`:
-
-```markdown
-<div class="pill-row"><span class="badge">Stable</span></div>
+theme/index.mjs      the theme module above
+theme/Downloads.tsx  a component used by `pages`
+theme/custom.css     overrides, and classes for the HTML written in a page
 ```
 
 ## Client API
@@ -265,8 +258,8 @@ og: {
 }
 ```
 
-Pictures are cached by their content in `.pressroom/og/`, so a rebuild redraws only what changed, and
-`pressroom og` redraws them without rebuilding the site.
+Pictures are cached by their content in `.pressroom/.cache/og/`, so a rebuild redraws only what
+changed, and `pressroom og` redraws them without rebuilding the site.
 
 The tab icon is made the same way: `favicon.svg`, a 32px `favicon.png` and a 180px
 `apple-touch-icon.png` are drawn from `icon` (or from `favicon` when set), and the head links all
@@ -302,7 +295,7 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: docs/.pressroom/dist
       - uses: actions/deploy-pages@v4
 ```
 
@@ -315,15 +308,13 @@ The old package rendered one `index.html` and routed with `#/docs/Page`; `main.t
 
 | Old | New |
 | --- | --- |
-| `src/i18n/*.json` | `i18n/<language>.mjs` |
-| `languages: ["en", "ja", "zh-CN", "zh-TW"]` | `["en-US", "ja-JP", "zh-Hans", "zh-Hant"]` |
+| `src/i18n/*.json` | `docs/.pressroom/labels.mjs` |
+| `languages: ["en", "ja", "zh-CN", "zh-TW"]` | the keys of `labels`: `en-US`, `ja-JP`, `zh-Hans`, `zh-Hant` |
 | `#/docs/Page` | `/<language>/docs/Page/` |
+| `site.config.mjs` at the root | `docs/.pressroom/config.mjs` |
+| `docs/<language>` | `docs/<language>` |
 | `npm run generate` | nothing; the CLI builds the pages |
-| `src/main.tsx` + `renderSite(...)` | a `site.config.mjs` and `pressroom build` |
 | `og.svg` + `generate-og.mjs` | previews drawn per page |
-
-An old `#/docs/Page` link can be kept working with a few lines in the site's own `index.html`
-template, or left to the host's redirect rules.
 
 ## Development
 
@@ -331,7 +322,7 @@ template, or left to the host's redirect rules.
 npm install
 npm install --prefix example
 npm run typecheck
-npm run build      # builds example/ into example/dist
+npm run build      # builds example/docs into example/docs/.pressroom/dist
 npm run preview
 ```
 

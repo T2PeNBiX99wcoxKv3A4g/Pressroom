@@ -7,13 +7,13 @@ import {loadSite, routesOf} from "../plugin/site.mjs";
 
 export async function og({root, outDir}) {
     const context = await loadSite(root);
-    const target = resolve(root, outDir ?? "dist");
+    const target = resolve(root, outDir ?? join(".pressroom", "dist"));
 
     const routes = routesOf(context).map((route) => ({...route, publicDir: join(root, "public")}));
     let drawn = 0;
 
     for (const route of routes) {
-        if (await renderPreview({ctx: context, route, outDir: target, cacheDir: join(root, ".pressroom", "og")})) drawn++;
+        if (await renderPreview({ctx: context, route, outDir: target, cacheDir: join(root, ".pressroom", ".cache", "og")})) drawn++;
     }
 
     const home = previewPath({kind: "home", language: context.defaultLanguage});

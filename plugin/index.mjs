@@ -113,13 +113,14 @@ function styleFiles(directory) {
 }
 
 /**
- * The site's theme module. Every stylesheet under `<site>/theme/` is imported first, so a project can
- * drop a `custom.css` beside its components and have it applied, bundled and hashed like the rest.
+ * The site's theme module. Every stylesheet under `.pressroom/theme/` is imported first, so a project
+ * can drop a `custom.css` beside its components and have it applied, bundled and hashed like the rest.
  */
 function themeModule(root) {
-    const file = join(root, "theme.mjs");
+    const directory = join(root, ".pressroom", "theme");
+    const file = join(directory, "index.mjs");
     const fallback = join(frameworkRoot, "src", "default-theme.mjs");
-    const styles = styleFiles(join(root, "theme"));
+    const styles = styleFiles(directory);
     const imports = styles.map((style) => `import ${JSON.stringify(style.replace(/\\/g, "/"))};`).join("\n");
     const source = (existsSync(file) ? file : fallback).replace(/\\/g, "/");
 
@@ -127,7 +128,7 @@ function themeModule(root) {
 }
 
 /**
- * The plugin a site installs. `root` is the folder holding `site.config.mjs`; everything else,
+ * The plugin a site installs. `root` is the folder holding `docs/.pressroom/config.mjs`; everything else,
  * including the preview images and the page list, comes from that file.
  */
 export function pressroom(options = {}) {
@@ -246,9 +247,12 @@ export function pressroom(options = {}) {
         },
 
         async handleHotUpdate({file, server, modules}) {
-            const watched = [join(root, "site.config.mjs"), join(root, "i18n"), join(root, "docs"), join(root, "theme.mjs")];
+            const watched = [join(root, ".pressroom")];
 
-            if (!watched.some((entry) => file === entry || file.startsWith(entry))) return modules;
+            if (!watched.some((entry) => file === entry || file.startsWith(entry))) {
+                // Markdown and everything else the site owns still means a full reload.
+                if (!file.endsWith(".md")) return modules;
+            }
 
             dirty = true;
             if (options.context) context = null;
@@ -286,3 +290,4 @@ export function devShell(entry = clientEntry) {
 </html>
 `;
 }
+

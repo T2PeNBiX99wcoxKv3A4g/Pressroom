@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // The command line: `pressroom dev`, `pressroom build`, `pressroom preview`, `pressroom og`.
-import {resolve} from "node:path";
 
 const [, , command = "dev", ...rest] = process.argv;
 
@@ -18,7 +17,8 @@ for (let index = 0; index < rest.length; index++) {
     }
 }
 
-const root = resolve(positional[0] ?? process.cwd());
+const {siteRootOf} = await import("../plugin/site.mjs");
+const root = siteRootOf(positional[0] ?? process.cwd());
 const options = {
     root,
     port: flags.has("port") ? Number(flags.get("port")) : undefined,

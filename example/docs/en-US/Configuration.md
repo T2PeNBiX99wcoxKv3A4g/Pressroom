@@ -1,11 +1,11 @@
 ---
-description: Every field of site.config.mjs and what a theme can override.
+description: Every field of docs/.pressroom/config.mjs and what a theme can override.
 ---
 
 # Configuration
 
-Everything a project states lives in `site.config.mjs`. It is plain JavaScript, so the build reads it
-with Node before Vite does anything.
+Everything a project states lives in `docs/.pressroom/config.mjs`. It is a script, so the build reads
+it with Node before Vite does anything, and anything that can be computed can be written down.
 
 ## The site
 
@@ -21,39 +21,50 @@ with Node before Vite does anything.
 | `repository` | The GitHub link in the bar. |
 | `releases` | Where Download points; defaults to the latest release. |
 | `latestRelease` | A different API endpoint for the version badge. |
-| `languages` | The language ids, in the order the picker shows them. |
 | `defaultLanguage` | The language the site opens in, and the fallback for pages. |
-| `docs` | The page list: `{slug, group, source?, remote?}`. |
-| `pages` | Extra routes a project registers in `theme.mjs`. |
+| `groups` | The sidebar: `{id, docs: [slug, …]}`, in order. |
+| `pages` | Extra routes a project registers in `theme/index.mjs`. |
 | `search` | Builds the search index (default `true`). |
 | `lastUpdated` | Reads the commit date of every page with git. |
 | `editLink` | `{pattern, text}`; `:path` becomes the page's file. |
 | `og` | `{enabled, image?, template?}` for the preview pictures. |
 | `theme` | `{preset, accent, radius, dark, light, code}`. |
 
-## Pages
+The languages are the keys of `docs/.pressroom/labels.mjs`, not a field here.
+
+## The sidebar
 
 ```js
-docs: [
-    {slug: "Overview", group: "start"},
-    {slug: "Changelog", group: "history", source: "../CHANGELOG.md", remote: "main/CHANGELOG.md"},
-]
+export default defineSite(({pages}) => ({
+    groups: [
+        {id: "start", docs: ["Overview", "Installation"]},
+        // Every other file, in the order the folder lists them.
+        {id: "guide", docs: pages["en-US"].filter((slug) => !["Overview", "Installation"].includes(slug))},
+    ],
+}));
 ```
 
-`source` builds a page from a file the repository already owns, so a changelog written by a release
-workflow is not copied into the site. `remote` is read in the browser, so a site built a release ago
-still shows the newest text; the built copy is what a failed request leaves on screen.
-
-## Groups
-
-A group is a sidebar heading. Its text comes from the language file:
+A group is a sidebar heading, and its text comes from the language file:
 
 ```js
-// i18n/en-US.mjs
-export default {
-    docs: {start: "Getting started", history: "History"},
+// docs/.pressroom/labels.mjs
+export const labels = {
+    "en-US": {docs: {start: "Getting started", guide: "Guide"}},
 };
 ```
+
+## A page from a file the repository owns
+
+```js
+groups: [{id: "history", docs: ["Changelog"]}],
+sources: {
+    Changelog: {file: "../CHANGELOG.md", remote: "main/CHANGELOG.md"},
+},
+```
+
+`file` builds the page from a file that already exists, so a changelog written by a release workflow is
+not copied into the site. `remote` is read in the browser, so a site built a release ago still shows
+the newest text; the built copy is what a failed request leaves on screen.
 
 ## Colours
 

@@ -1,4 +1,4 @@
-/** The colour variables a page paints with, produced from the theme in `site.config.mjs`. */
+/** The colour variables a page paints with, produced from the theme in `docs/.pressroom/config.mjs`. */
 import type {SiteTheme} from "./data";
 
 const declared = {
@@ -32,3 +32,4 @@ export function themeStyle(theme: SiteTheme) {
     return `:root{color-scheme:dark;${shared}${variables(theme.dark)}}` +
         `[data-theme="light"]{color-scheme:light;${variables(theme.light)}}`;
 }
+

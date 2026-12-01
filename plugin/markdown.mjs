@@ -277,7 +277,7 @@ export async function compile({source, file, language, resolve, known, code, ext
 
     if (missing.length > 0) {
         throw new Error(`${file} links to ${missing.map((entry) => `"${entry}"`).join(", ")}; ` +
-            "no page with that slug is listed in site.config.mjs.");
+            "no page with that slug is listed in config.mjs.");
     }
 
     // The renderer assigns the heading ids, so the sections take theirs in the same order.
@@ -297,3 +297,4 @@ export async function compile({source, file, language, resolve, known, code, ext
         frontmatter: data,
     };
 }
+

@@ -1,4 +1,4 @@
-/** The documentation sidebar: one block per group, in the order `site.config.mjs` lists them. */
+/** The documentation sidebar: one block per group, in the order `docs/.pressroom/config.mjs` lists them. */
 import React from "react";
 import {useCopy, useDocs, useLanguage, useRouter} from "../app/context";
 import {docPath, withBase} from "../app/router";
@@ -41,3 +41,4 @@ export function Sidebar() {
         </aside>
     );
 }
+

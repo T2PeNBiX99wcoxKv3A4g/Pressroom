@@ -1,5 +1,5 @@
 /**
- * The half of Pressroom that runs in Node: a project imports these from `site.config.mjs`, which the
+ * The half of Pressroom that runs in Node: a project imports these from `docs/.pressroom/config.mjs`, which the
  * CLI reads before Vite does anything. Nothing here touches React, so plain Node can import it.
  */
 
@@ -157,11 +157,26 @@ export function defineTheme(theme = {}) {
 /**
  * Completes a site: defaults for everything the framework reads, so a config file only spells out
  * what makes the project different. Everything stays serialisable, because it travels to the browser.
+ *
+ * The config may also be a function, which `config.mjs` uses to compute itself from the files on disk:
+ *
+ *   export default defineSite(({pages, title}) => ({...}))
  */
 export function defineSite(site = {}) {
+    if (typeof site === "function") return site;
+
     const theme = defineTheme(site.theme);
     const url = site.url ?? "";
     const description = site.description ?? site.tagline ?? "";
+    const groups = site.groups ?? [];
+    const sources = site.sources ?? {};
+    const docs = site.docs ?? groups.flatMap((group) =>
+        (group.docs ?? group.pages ?? []).map((slug) => ({
+            slug,
+            group: group.id,
+            source: sources[slug]?.file,
+            remote: sources[slug]?.remote,
+        })));
 
     return {
         name: "Pressroom",
@@ -175,7 +190,8 @@ export function defineSite(site = {}) {
         repository: site.repository ?? "",
         releases: site.releases ?? (site.repository ? `${site.repository.replace(/\/$/, "")}/releases/latest` : ""),
         latestRelease: site.latestRelease ?? "",
-        docs: site.docs ?? [],
+        docs,
+        groups,
         pages: site.pages ?? [],
         extraNav: site.extraNav ?? [],
         screenshots: site.screenshots ?? {},
@@ -212,3 +228,4 @@ export function absolute(url, base, path) {
 
     return `${origin.replace(/\/$/, "")}${route}`;
 }
+

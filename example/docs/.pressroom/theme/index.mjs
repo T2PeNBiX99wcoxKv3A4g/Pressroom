@@ -5,7 +5,7 @@
  * - `enhance` runs once in the browser, after the first page is on screen.
  * - every `.css` file under `theme/` is bundled after the framework's own sheet.
  */
-import Downloads from "./theme/Downloads.tsx";
+import Downloads from "./Downloads.tsx";
 
 export default {
     pages: {

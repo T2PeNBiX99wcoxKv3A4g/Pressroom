@@ -23,8 +23,8 @@ const types = {
     ".map": "application/json; charset=utf-8",
 };
 
-export async function preview({root, port, host}) {
-    const target = resolve(root, "dist");
+export async function preview({root, port, host, outDir}) {
+    const target = resolve(root, outDir ?? join(".pressroom", "dist"));
     if (!existsSync(target)) throw new Error(`No build in ${target}; run "pressroom build" first.`);
 
     const {site} = await loadSite(root);

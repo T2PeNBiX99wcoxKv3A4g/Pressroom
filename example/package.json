@@ -4,9 +4,10 @@
   "type": "module",
   "description": "The demo site Pressroom is tested with.",
   "scripts": {
-    "dev": "pressroom dev",
-    "build": "pressroom build",
-    "preview": "pressroom preview"
+    "dev": "pressroom dev docs",
+    "build": "pressroom build docs",
+    "preview": "pressroom preview docs",
+    "og": "pressroom og docs"
   },
   "dependencies": {
     "@t2penbix99wcoxkv3a4g/pressroom": "file:..",

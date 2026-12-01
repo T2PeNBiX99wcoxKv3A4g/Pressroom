@@ -1,5 +1,5 @@
-// Reads a project: its `site.config.mjs`, the labels in `i18n/<language>.mjs` and every Markdown page
-// the config lists. The CLI and the Vite plugin both call this, so dev and build see the same site.
+// Reads a site: the script in `.pressroom/`, the labels beside it, and every Markdown page the script
+// lists. The CLI and the Vite plugin both call this, so dev and build see the same site.
 import {execFileSync} from "node:child_process";
 import {existsSync, readdirSync, readFileSync} from "node:fs";
 import {join, relative, resolve, sep} from "node:path";
@@ -8,33 +8,24 @@ import {pathToFileURL} from "node:url";
 import {defineSite} from "../config/index.mjs";
 import {compile, plainText} from "./markdown.mjs";
 
-const CONFIG = "site.config.mjs";
-const I18N = "i18n";
-const DOCS = "docs";
+const CONFIG_DIR = ".pressroom";
+const CONFIG = "config.mjs";
+const LABELS = "labels.mjs";
+const PUBLIC = "public";
 
 /** Re-imports a module with a fresh URL, so editing it during `pressroom dev` is picked up. */
 async function importFresh(path) {
     return import(`${pathToFileURL(path).href}?v=${Date.now()}`);
 }
 
-export function sitePath(root, ...parts) {
-    return join(root, ...parts);
-}
+/** A site folder may be given directly, or as the project root that holds `docs/`. */
+export function siteRootOf(path) {
+    const root = resolve(path);
 
-/** Every `<language>.mjs` under `i18n/`, by language id. */
-async function importLabels(root) {
-    const directory = sitePath(root, I18N);
-    if (!existsSync(directory)) return {};
+    if (existsSync(join(root, CONFIG_DIR, CONFIG))) return root;
+    if (existsSync(join(root, "docs", CONFIG_DIR, CONFIG))) return join(root, "docs");
 
-    const labels = {};
-    for (const file of readdirSync(directory).filter((entry) => entry.endsWith(".mjs")).sort()) {
-        const id = file.replace(/\.mjs$/, "");
-        const module = await importFresh(sitePath(root, I18N, file));
-        labels[id] = module.default ?? module.labels ?? {};
-        if (!labels[id].language) labels[id].language = id;
-    }
-
-    return labels;
+    return root;
 }
 
 /** `https://github.com/u/r` + `master/CHANGELOG.md` -> the raw file the browser can read. */
@@ -64,62 +55,105 @@ function gitDate(root, file) {
     }
 }
 
+/** The Markdown files directly inside one language folder, as slugs. */
+function slugsIn(root, language) {
+    const directory = join(root, language);
+    if (!existsSync(directory)) return [];
+
+    return readdirSync(directory)
+        .filter((entry) => entry.endsWith(".md"))
+        .map((entry) => entry.slice(0, -3))
+        .sort();
+}
+
+/** A language is a folder of `.md` files; `.pressroom` and `public` are not languages. */
+function languagesOf(root) {
+    return readdirSync(root, {withFileTypes: true})
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== PUBLIC)
+        .map((entry) => entry.name)
+        .sort();
+}
+
+/** The page title is its first H1, which is what the sidebar and the config both read. */
+function titleReader(root, defaultLanguage) {
+    return (language, slug) => {
+        for (const candidate of [join(root, language, `${slug}.md`), join(root, defaultLanguage, `${slug}.md`)]) {
+            if (!existsSync(candidate)) continue;
+
+            const heading = readFileSync(candidate, "utf8").split(/\r?\n/).find((line) => /^#\s+\S/.test(line));
+            if (heading) return heading.replace(/^#\s+/, "").trim();
+        }
+
+        return slug;
+    };
+}
+
+/** `labels.mjs` holds every language, either as `export const labels` or as the default export. */
+async function loadLabels(path) {
+    if (!existsSync(path)) return {};
+
+    const module = await importFresh(path);
+    return module.labels ?? module.default ?? {};
+}
+
 /**
  * The whole site in memory: config, languages, labels and compiled pages. A page that is missing in a
  * language falls back to the default language, so a partly translated site still builds.
  */
-export async function loadSite(root = process.cwd()) {
-    const configPath = sitePath(root, CONFIG);
+export async function loadSite(path = process.cwd()) {
+    const root = siteRootOf(path);
+    const configDir = join(root, CONFIG_DIR);
+    const configPath = join(configDir, CONFIG);
 
     if (!existsSync(configPath)) {
-        throw new Error(`No ${CONFIG} in ${root}. A Pressroom site states its name, links and pages there.`);
+        throw new Error(`No ${CONFIG_DIR}/${CONFIG} under ${root}. A Pressroom site keeps its configuration there.`);
     }
 
+    const labels = await loadLabels(join(configDir, LABELS));
+    const folders = languagesOf(root);
+    const languageIds = Object.keys(labels).length > 0 ? Object.keys(labels) : folders;
+
+    if (languageIds.length === 0) {
+        throw new Error(`No languages: create ${CONFIG_DIR}/${LABELS} with one block per language.`);
+    }
+
+    const pages = Object.fromEntries(languageIds.map((language) => [language, slugsIn(root, language)]));
+    const fallbackLanguage = languageIds[0];
     const module = await importFresh(configPath);
-    const site = defineSite(module.default ?? module.site);
+    const exported = module.default ?? module.site;
 
-    const labels = await importLabels(root);
-    const ids = site.languages ?? Object.keys(labels);
+    const input = typeof exported === "function"
+        ? await exported({
+            root,
+            configDir,
+            languages: languageIds,
+            pages,
+            title: titleReader(root, fallbackLanguage),
+        })
+        : exported;
 
-    if (!ids.length) {
-        throw new Error(`No languages: add at least one ${I18N}/<language>.mjs file.`);
-    }
+    const site = defineSite({languages: languageIds, defaultLanguage: fallbackLanguage, ...input});
+    const defaultLanguage = site.defaultLanguage;
+    const known = new Set(site.docs.map((page) => page.slug));
 
-    const defaultLanguage = site.defaultLanguage ?? ids[0];
-    if (!ids.includes(defaultLanguage)) {
-        throw new Error(`defaultLanguage "${defaultLanguage}" is not one of ${ids.join(", ")}.`);
-    }
-
-    const languages = ids.map((id) => ({
-        id,
-        label: labels[id]?.language ?? id,
-    }));
-
-    const slugs = site.docs.map((page) => page.slug);
-    const known = new Set(slugs);
-    const duplicates = slugs.filter((slug, index) => slugs.indexOf(slug) !== index);
-    if (duplicates.length > 0) {
-        throw new Error(`site.config.mjs lists ${duplicates.join(", ")} more than once.`);
-    }
-
-    const pages = {};
-    for (const {id} of languages) {
-        pages[id] = [];
+    const compiled = {};
+    for (const language of languageIds) {
+        compiled[language] = [];
 
         for (const page of site.docs) {
-            const local = sitePath(root, DOCS, id, `${page.slug}.md`);
+            const local = join(root, language, `${page.slug}.md`);
             const source = page.source ? resolve(root, page.source) : null;
-            const fallbackFile = sitePath(root, DOCS, defaultLanguage, `${page.slug}.md`);
+            const fallbackFile = join(root, defaultLanguage, `${page.slug}.md`);
             const file = [local, source, fallbackFile].find((candidate) => candidate && existsSync(candidate));
 
             if (!file) {
-                throw new Error(`No Markdown for "${page.slug}" (${id}): write docs/${id}/${page.slug}.md.`);
+                throw new Error(`No Markdown for "${page.slug}" (${language}): write ${relative(root, local)}.`);
             }
 
-            const compiled = await compile({
+            const result = await compile({
                 source: readFileSync(file, "utf8"),
                 file,
-                language: id,
+                language,
                 known,
                 code: site.theme.code,
                 externalLinks: site.markdown?.externalLinks ?? true,
@@ -136,22 +170,22 @@ export async function loadSite(root = process.cwd()) {
 
             const fromSource = source !== null && file === source;
 
-            pages[id].push({
+            compiled[language].push({
                 slug: page.slug,
                 group: page.group ?? "docs",
-                title: compiled.title,
-                description: compiled.description,
-                headings: compiled.headings,
-                outline: compiled.outline,
-                html: compiled.html,
-                text: compiled.text,
-                sections: compiled.sections,
+                title: result.title,
+                description: result.description,
+                headings: result.headings,
+                outline: result.outline,
+                html: result.html,
+                text: result.text,
+                sections: result.sections,
                 file,
                 path: relative(root, file).split(sep).join("/"),
-                fallback: file === fallbackFile && id !== defaultLanguage,
+                fallback: file === fallbackFile && language !== defaultLanguage,
                 remote: fromSource ? remoteUrl(site.repository, page.remote) : undefined,
-                lastUpdated: site.lastUpdated && compiled.lastUpdated !== null
-                    ? (compiled.lastUpdated ?? gitDate(root, file))
+                lastUpdated: site.lastUpdated && result.lastUpdated !== null
+                    ? (result.lastUpdated ?? gitDate(root, file))
                     : null,
             });
         }
@@ -159,7 +193,17 @@ export async function loadSite(root = process.cwd()) {
 
     const groups = [...new Set(site.docs.map((page) => page.group ?? "docs"))];
 
-    return {root, site, languages, labels, defaultLanguage, pages, groups, known};
+    return {
+        root,
+        configDir,
+        site,
+        languages: languageIds.map((id) => ({id, label: labels[id]?.language ?? id})),
+        labels,
+        defaultLanguage,
+        pages: compiled,
+        groups,
+        known,
+    };
 }
 
 /** The pages of one language, in the order the sidebar and "next page" use. */

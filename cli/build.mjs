@@ -18,7 +18,7 @@ export async function build({root, outDir}) {
     const started = Date.now();
     const context = await loadSite(root);
     const site = context.site;
-    const target = resolve(root, outDir ?? "dist");
+    const target = resolve(root, outDir ?? join(".pressroom", "dist"));
 
     rmSync(target, {recursive: true, force: true});
     mkdirSync(target, {recursive: true});
@@ -81,7 +81,7 @@ export async function build({root, outDir}) {
     writeFileSync(join(target, "404.html"), missingPage({site, style: themeStyleOf(context), assets}), "utf8");
 
     // 4. Preview images, one per page.
-    const cacheDir = join(root, ".pressroom", "og");
+    const cacheDir = join(root, ".pressroom", ".cache", "og");
     const withPublic = routes.map((route) => ({...route, publicDir: join(root, "public")}));
     let drawn = 0;
 

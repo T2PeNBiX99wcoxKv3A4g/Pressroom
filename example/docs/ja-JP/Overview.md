@@ -27,6 +27,7 @@ Pressroom はプロジェクトのドキュメント向けの静的サイトジ�
 - **前後**: サイドバー順の前後のページ。
 
 ::: tip 最初に読むもの
-サイトを組み立てるには [はじめに](./Getting-Started.md)、`site.config.mjs` の全項目は
+サイトを組み立てるには [はじめに](./Getting-Started.md)、`config.mjs` の全項目は
 [設定](./Configuration.md) にあります（未翻訳のページは英語で表示されます）。
 :::
+

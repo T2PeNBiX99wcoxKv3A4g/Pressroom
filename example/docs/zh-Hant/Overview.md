@@ -25,6 +25,7 @@ Pressroom 是給專案文件用的靜態網站產生器。你寫 Markdown 和一
 - **前後頁**：依側邊欄順序的上一頁與下一頁。
 
 ::: tip 從這裡開始
-要架站請讀 [開始使用](./Getting-Started.md)，`site.config.mjs` 的全部欄位在
+要架站請讀 [開始使用](./Getting-Started.md)，`config.mjs` 的全部欄位在
 [設定](./Configuration.md)（未翻譯的頁面以英文顯示）。
 :::
+

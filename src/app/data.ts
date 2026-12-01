@@ -28,6 +28,8 @@ export interface SiteConfig {
     repository: string;
     releases: string;
     latestRelease: string;
+    /** The sidebar groups, as `config.mjs` writes them. */
+    groups?: {id: string; docs: string[]}[];
     docs: {slug: string; group?: string; source?: string; remote?: string}[];
     pages: {key: string; glyph?: string}[];
     extraNav: {key: string; href: string; glyph?: string}[];

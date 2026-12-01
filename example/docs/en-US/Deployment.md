@@ -39,25 +39,25 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: docs/.pressroom/dist
       - uses: actions/deploy-pages@v4
 ```
 
 ## The addresses it writes
 
 ```
-dist/index.html                  -> redirect to /en-US/
-dist/en-US/index.html            -> the home page
-dist/en-US/docs/Overview/index.html
-dist/en-US/docs/index.html       -> redirect to the first page
-dist/404.html
-dist/sitemap.xml
-dist/robots.txt
-dist/favicon.svg
-dist/favicon.png
-dist/apple-touch-icon.png
-dist/og/en-US/home.png
-dist/og/en-US/docs/Overview.png
+docs/.pressroom/dist/index.html                      -> redirect to /en-US/
+docs/.pressroom/dist/en-US/index.html                -> the home page
+docs/.pressroom/dist/en-US/docs/Overview/index.html
+docs/.pressroom/dist/en-US/docs/index.html           -> redirect to the first page
+docs/.pressroom/dist/404.html
+docs/.pressroom/dist/sitemap.xml
+docs/.pressroom/dist/robots.txt
+docs/.pressroom/dist/favicon.svg
+docs/.pressroom/dist/favicon.png
+docs/.pressroom/dist/apple-touch-icon.png
+docs/.pressroom/dist/og/en-US/home.png
+docs/.pressroom/dist/og/en-US/docs/Overview.png
 ```
 
 ## Caching
@@ -69,3 +69,4 @@ page is the whole point.
 /assets/*   Cache-Control: public, max-age=31536000, immutable
 /*.html     Cache-Control: public, max-age=0, must-revalidate
 ```
+

@@ -77,7 +77,7 @@ An image belongs in `public/`, and is written as a site path:
 
 ## Your own HTML
 
-Raw HTML passes through untouched, and the classes it uses are styled by a stylesheet in `theme/`:
+Raw HTML passes through untouched, and the classes it uses are styled by a stylesheet in `theme/` (under `.pressroom/`):
 
 ```markdown
 <div class="pill-row">
@@ -92,4 +92,5 @@ Raw HTML passes through untouched, and the classes it uses are styled by a style
 </div>
 
 That is how a page gets a badge, a two-column layout or a table that needs a class: write the HTML in
-the Markdown and the rule in `theme/custom.css`.
+the Markdown and the rule in `.pressroom/theme/custom.css`.
+
