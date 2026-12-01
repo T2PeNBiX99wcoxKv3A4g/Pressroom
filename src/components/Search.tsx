@@ -107,7 +107,13 @@ function highlight(text: string, tokens: string[]) {
             <React.Fragment key={index}>{part}</React.Fragment>);
 }
 
-export function SearchDialog({onClose, onOpenPage}: { onClose: () => void; onOpenPage: (href: string) => void }) {
+interface SearchDialogProps {
+    onClose: (closing?: boolean) => void;
+    onOpenPage: (href: string) => void;
+    closing?: boolean;
+}
+
+export function SearchDialog({onClose, onOpenPage, closing = false}: SearchDialogProps) {
     const copy = useCopy();
     const {language} = useLanguage();
     const labels = (copy.theme ?? {}) as Record<string, string>;
@@ -164,7 +170,7 @@ export function SearchDialog({onClose, onOpenPage}: { onClose: () => void; onOpe
     };
 
     return createPortal(
-        <div className="pr-search" role="dialog" aria-modal="true" aria-label={labels.search ?? "Search"}
+        <div className={closing ? "pr-search is-closing" : "pr-search"} role="dialog" aria-modal="true" aria-label={labels.search ?? "Search"}
              onMouseDown={(event) => {
                  if (event.target === event.currentTarget) onClose();
              }}>
@@ -196,7 +202,7 @@ export function SearchDialog({onClose, onOpenPage}: { onClose: () => void; onOpe
                             }
                         }}
                     />
-                    <button className="pr-tool" type="button" onClick={onClose} aria-label={labels.close ?? "Close"}>
+                    <button className="pr-tool" type="button" onClick={() => onClose()} aria-label={labels.close ?? "Close"}>
                         <CloseIcon/>
                     </button>
                 </div>
@@ -239,3 +245,5 @@ export function SearchDialog({onClose, onOpenPage}: { onClose: () => void; onOpe
         document.body,
     );
 }
+
+

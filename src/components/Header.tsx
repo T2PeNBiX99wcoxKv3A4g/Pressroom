@@ -28,6 +28,21 @@ export function Header() {
     const version = useVersion();
     const [menu, setMenu] = useState(false);
     const [langOpen, setLangOpen] = useState(false);
+    const [searchClosing, setSearchClosing] = useState(false);
+
+    // The dialog fades out before it is taken away.
+    const closeSearch = (instant = false) => {
+        if (instant) {
+            setSearch(false);
+            return;
+        }
+
+        setSearchClosing(true);
+        window.setTimeout(() => {
+            setSearch(false);
+            setSearchClosing(false);
+        }, 150);
+    };
     const [search, setSearch] = useState(false);
     const [appearance, setAppearance] = useState(() => initialTheme(site.appearance === "light" ? "light" : "dark"));
 
@@ -240,7 +255,7 @@ export function Header() {
                 </div>
             </div>
 
-            {search && <Search onClose={() => setSearch(false)} onOpenPage={(href) => {
+            {search && <Search closing={searchClosing} onClose={closeSearch} onOpenPage={(href) => {
                 setSearch(false);
                 navigate(href);
             }}/>}
