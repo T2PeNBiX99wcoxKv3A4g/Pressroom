@@ -52,7 +52,8 @@
     "dev": "node cli/index.mjs dev example",
     "build": "node cli/index.mjs build example",
     "preview": "node cli/index.mjs preview example",
-    "og": "node cli/index.mjs og example"
+    "og": "node cli/index.mjs og example",
+    "pack": "npm pack"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^6.3.0",

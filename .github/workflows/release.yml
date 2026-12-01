@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore:
+      - "dev/**"
+      - "dependabot/**"
+    paths-ignore:
+      - "README.md"
+      - ".gitignore"
+      - "LICENSE*"
+      - ".github/**"
+      # The demo site is deployed by pages.yml and is not part of the package.
+      - "example/**"
+      - "CHANGELOG.md"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  # Bumps the version, writes the changelog, packs the tarball and opens the release.
+  release:
+    permissions:
+      contents: write
+    uses: T2PeNBiX99wcoxKv3A4g/Release-Workflows/.github/workflows/npm_release.yml@main
+    with:
+      npm_directory: .
+      npm_pack_command: npm run pack
+      version_file_path: ./package.json
+      version_keyword: version
+      # The version is only written in package.json, so one match is enough.
+      set_version_max_matches: 1
+      filename: pressroom
+      publish_npm: false
+      prerelease: false
+    secrets: inherit
+
+  # The package goes to GitHub Packages, which is where the front-ends read it from.
+  packages:
+    name: Publish to GitHub Packages
+    needs: [ release ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check-out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          registry-url: https://npm.pkg.github.com
+          scope: "@t2penbix99wcoxkv3a4g"
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish
