@@ -12,45 +12,14 @@ on:
 
 permissions:
   contents: write
-  packages: write
-
-jobs:
-  release:
-    permissions:
-      contents: write
-    uses: T2PeNBiX99wcoxKv3A4g/Release-Workflows/.github/workflows/npm_release.yml@main
-    with:
-      npm_directory: .
-      npm_pack_command: npm run pack
-      version_file_path: ./package.json
-      version_keyword: version
-      filename: pressroom
-      publish_npm: false
-      prerelease: true
-      commit_message: "action: Update pre-release version and update `CHANGELOG.md`"
-    secrets: inherit
-
   packages:
     name: Publish to GitHub Packages
     needs: [ release ]
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    steps:
-      - name: Check-out repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.ref_name }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-          registry-url: https://npm.pkg.github.com
-          scope: "@t2penbix99wcoxkv3a4g"
-
-      - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm publish --tag next
+    uses: T2PeNBiX99wcoxKv3A4g/Release-Workflows/.github/workflows/npm_publish.yml@main
+    with:
+      npm_directory: .
+      tag: next
+    secrets: inherit
