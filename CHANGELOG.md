@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.1.0..v0.1.1) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(build)* Stop writing robots.txt - ([c0a3170](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/c0a3170c0bc4961380fee03af3297881c3bf92d9))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([a0295a7](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/a0295a765b140753d00d298fa5a60264cbdb5dbf))
+
+## New Contributors ❤️
+
+* @github-actions[bot] made their first contribution
+
 ## [0.1.0] - 2026-12-01
 
 ### ⛰️  Features
