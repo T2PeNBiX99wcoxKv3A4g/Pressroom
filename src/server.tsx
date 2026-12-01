@@ -5,7 +5,7 @@ import {renderToString} from "react-dom/server";
 import {SiteShell} from "./App";
 import {SiteProvider} from "./app/context";
 import {buildHead, renderHead} from "./app/head";
-import {loadPage, theme} from "./app/data";
+import {loadHome, loadPage, theme} from "./app/data";
 import {parsePath, type Route} from "./app/router";
 import {themeStyle} from "./app/style";
 
@@ -32,19 +32,24 @@ export async function render(path: string): Promise<Rendered | {redirect: string
     const page = route.kind === "doc"
         ? (await loadPage(route.language, route.slug))?.default ?? null
         : null;
+    const home = route.kind === "home"
+        ? (await loadHome(route.language))?.default ?? null
+        : null;
 
     const collector: {current: Record<string, unknown>} = {current: {}};
     const html = renderToString(
-        <SiteProvider initialPath={path} initialRoute={route} initialPage={page} headCollector={collector}>
+        <SiteProvider initialPath={path} initialRoute={route} initialPage={page} initialHome={home} headCollector={collector}>
             <SiteShell/>
         </SiteProvider>,
     );
 
     return {
         html,
-        head: renderHead({...buildHead(route, page), ...collector.current}),
+        head: renderHead({...buildHead(route, page, home), ...collector.current}),
         language: route.kind === "notfound" ? "en" : route.language,
         style: themeStyle(theme),
         route,
     };
 }
+
+

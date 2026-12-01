@@ -12,6 +12,7 @@ declare module "virtual:pressroom/site" {
     export const docs: Record<string, DocSummary[]>;
     export const extraPages: {key: string; glyph?: string}[];
     export const loadPage: (language: string, slug: string) => Promise<{default: import("./app/data").DocPage} | null>;
+    export const loadHome: (language: string) => Promise<{default: import("./app/data").HomeContent} | null>;
     export function pageList(language: string): DocSummary[];
 }
 
@@ -42,3 +43,5 @@ declare module "virtual:pressroom/page/*" {
     const page: DocPage;
     export default page;
 }
+
+

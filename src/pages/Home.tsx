@@ -1,6 +1,6 @@
 /** The landing page: what the project is, what it looks like, and how to get it. */
 import React, {useEffect, useState} from "react";
-import {useCopy, useLanguage, useRouter, useSite} from "../app/context";
+import {useCopy, useHome, useLanguage, useRouter, useSite} from "../app/context";
 import {docPath, withBase} from "../app/router";
 import {BookIcon, DownloadIcon, GitHubIcon} from "../components/icons";
 import {Link} from "../components/Link";
@@ -59,6 +59,7 @@ export function HomePage() {
     const copy = useCopy();
     const {language} = useLanguage();
     const {docs} = useRouter();
+    const written = useHome();
     const home = (copy.home ?? {}) as HomeLabels;
     const gallery = site.screenshots.gallery ?? [];
     const first = docs[language]?.[0] ?? null;
@@ -66,6 +67,11 @@ export function HomePage() {
     // Read after hydration: the server does not know which system the reader is on.
     const [platform, setPlatform] = useState<Platform>("other");
     useEffect(() => setPlatform(detectPlatform()), []);
+
+    // A language may write its own landing page as `<language>/index.md`; without one the theme draws it.
+    if (written) {
+        return <article className="pr-home pr-doc__body pr-home--written" dangerouslySetInnerHTML={{__html: written.html}}/>;
+    }
 
     return (
         <div className="pr-home">

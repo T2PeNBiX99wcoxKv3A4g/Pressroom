@@ -140,6 +140,12 @@ h4 {
     margin: 0 auto;
 }
 
+/* A landing page written by hand is prose, so it keeps the documentation measure. */
+.pr-home--written {
+    max-width: 900px;
+    padding-top: 8px;
+}
+
 /* ---------- header ---------- */
 
 .pr-header {

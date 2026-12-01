@@ -269,7 +269,7 @@ export async function compile({source, file, language, resolve, known, code, ext
             }
 
             const url = `/${language}/docs/${slug}/`;
-            return hash ? `${url}#${hash}` : url;
+            return resolve(hash ? `${url}#${hash}` : url);
         },
     });
 

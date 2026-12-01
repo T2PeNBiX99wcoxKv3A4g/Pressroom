@@ -53,6 +53,18 @@ export const labels = {
 };
 ```
 
+## The landing page
+
+Without a file, `/<language>/` is drawn from `config.mjs` and `labels.home`. A language that wants to
+write it by hand drops `index.md` beside its pages:
+
+```
+docs/en-US/index.md      renders at /en-US/
+```
+
+It is not listed in the sidebar, `./Page.md` links still resolve, and a language without one keeps the
+generated page — the template is the fallback, not another language's prose.
+
 ## A page from a file the repository owns
 
 ```js

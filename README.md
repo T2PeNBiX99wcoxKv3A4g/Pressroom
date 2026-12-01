@@ -164,6 +164,19 @@ sources: {Changelog: {file: "../CHANGELOG.md", remote: "main/CHANGELOG.md"}},
 
 …or simply pass the whole object instead of a function when nothing needs computing.
 
+## The landing page
+
+`/<language>/` is drawn by the theme from `config.mjs` and `labels.<language>.home`. A language that
+would rather write it as Markdown drops an `index.md` beside its pages:
+
+```
+docs/en-US/index.md
+```
+
+It is rendered like any other page — `./Page.md` links resolve, raw HTML passes through — and it is
+not listed in the sidebar. A language without one keeps the generated page, so translating the landing
+is optional and never falls back to another language's prose.
+
 ## Pages and Markdown
 
 The page title is its first `#` heading, and the sidebar shows the same text. Frontmatter may set:

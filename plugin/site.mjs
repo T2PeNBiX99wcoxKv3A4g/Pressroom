@@ -55,13 +55,13 @@ function gitDate(root, file) {
     }
 }
 
-/** The Markdown files directly inside one language folder, as slugs. */
+/** The Markdown files directly inside one language folder, as slugs. `index.md` is the landing page. */
 function slugsIn(root, language) {
     const directory = join(root, language);
     if (!existsSync(directory)) return [];
 
     return readdirSync(directory)
-        .filter((entry) => entry.endsWith(".md"))
+        .filter((entry) => entry.endsWith(".md") && entry !== "index.md")
         .map((entry) => entry.slice(0, -3))
         .sort();
 }
@@ -136,6 +136,27 @@ export async function loadSite(path = process.cwd()) {
     const defaultLanguage = site.defaultLanguage;
     const known = new Set(site.docs.map((page) => page.slug));
 
+    /** Shared by every page: a link is a site URL, an image lives under `public/`. */
+    const resolveLink = (target, options = {}) => {
+        if (options.image) {
+            if (/^(https?:|data:)/i.test(target)) return target;
+            return `${site.base}${target.replace(/^\.?\//, "")}`;
+        }
+
+        if (target.startsWith(site.base)) return target;
+        return `${site.base}${target.replace(/^\/+/, "")}`;
+    };
+
+    const compileFile = (file, language) => compile({
+        source: readFileSync(file, "utf8"),
+        file,
+        language,
+        known,
+        code: site.theme.code,
+        externalLinks: site.markdown?.externalLinks ?? true,
+        resolve: resolveLink,
+    });
+
     const compiled = {};
     for (const language of languageIds) {
         compiled[language] = [];
@@ -150,24 +171,7 @@ export async function loadSite(path = process.cwd()) {
                 throw new Error(`No Markdown for "${page.slug}" (${language}): write ${relative(root, local)}.`);
             }
 
-            const result = await compile({
-                source: readFileSync(file, "utf8"),
-                file,
-                language,
-                known,
-                code: site.theme.code,
-                externalLinks: site.markdown?.externalLinks ?? true,
-                resolve: (target, options = {}) => {
-                    if (options.image) {
-                        if (/^(https?:|data:)/i.test(target)) return target;
-                        return `${site.base}${target.replace(/^\.?\//, "")}`;
-                    }
-
-                    if (target.startsWith(site.base)) return target;
-                    return `${site.base}${target.replace(/^\/+/, "")}`;
-                },
-            });
-
+            const result = await compileFile(file, language);
             const fromSource = source !== null && file === source;
 
             compiled[language].push({
@@ -191,6 +195,31 @@ export async function loadSite(path = process.cwd()) {
         }
     }
 
+    /**
+     * A language may write its own landing page as `<language>/index.md`. Without one the theme draws
+     * the home page from the config and the labels, which is what most sites want. Unlike a page, a
+     * landing page is not replaced by the default language's: "no index.md" means "use the template".
+     */
+    const homes = {};
+    for (const language of languageIds) {
+        const file = join(root, language, "index.md");
+
+        if (!existsSync(file)) {
+            homes[language] = null;
+            continue;
+        }
+
+        const result = await compileFile(file, language);
+        homes[language] = {
+            language,
+            title: result.title,
+            description: result.description,
+            html: result.html,
+            text: result.text,
+            sections: result.sections,
+        };
+    }
+
     const groups = [...new Set(site.docs.map((page) => page.group ?? "docs"))];
 
     return {
@@ -201,6 +230,7 @@ export async function loadSite(path = process.cwd()) {
         labels,
         defaultLanguage,
         pages: compiled,
+        home: homes,
         groups,
         known,
     };
@@ -235,6 +265,33 @@ export function searchIndex(ctx) {
     const entries = [];
 
     for (const {id} of ctx.languages) {
+        const home = ctx.home?.[id];
+        if (home) {
+            const url = `/${id}/`;
+
+            entries.push({
+                language: id,
+                group: "home",
+                page: home.title,
+                title: home.title,
+                url,
+                text: home.text ?? "",
+                level: "page",
+            });
+
+            for (const section of home.sections ?? []) {
+                entries.push({
+                    language: id,
+                    group: "home",
+                    page: home.title,
+                    title: section.title,
+                    url: `${url}#${section.id}`,
+                    text: section.text,
+                    level: "section",
+                });
+            }
+        }
+
         for (const page of docsOf(ctx, id)) {
             const url = `/${id}/docs/${page.slug}/`;
 

@@ -78,6 +78,14 @@ export interface DocPage extends DocSummary {
     remote?: string;
 }
 
+/** A landing page written by hand as `<language>/index.md`. */
+export interface HomeContent {
+    language: string;
+    title: string;
+    description: string;
+    html: string;
+}
+
 export interface Labels {
     language: string;
     nav?: Record<string, string>;
@@ -118,4 +126,7 @@ export const base: string = generated.base;
 export const docs: Record<string, DocSummary[]> = generated.docs;
 export const extraPages: {key: string; glyph?: string}[] = generated.extraPages;
 export const loadPage: (language: string, slug: string) => Promise<{default: DocPage} | null> = generated.loadPage;
+export const loadHome: (language: string) => Promise<{default: HomeContent} | null> = generated.loadHome;
 export const themeModule: ThemeModule = (themeConfig ?? {}) as ThemeModule;
+
+

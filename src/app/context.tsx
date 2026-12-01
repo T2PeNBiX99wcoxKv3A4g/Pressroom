@@ -8,12 +8,13 @@ import {
     defaultLanguage,
     docs,
     languages,
+    loadHome,
     loadPage,
     site,
     theme,
     themeModule,
 } from "./data";
-import type {DocPage, Labels, SiteConfig, SiteTheme} from "./data";
+import type {DocPage, HomeContent, Labels, SiteConfig, SiteTheme} from "./data";
 import {groupLabel, neighbours, parsePath, registerPageKeys, translate, withBase, type Route} from "./router";
 
 registerPageKeys(Object.keys(themeModule.pages ?? {}));
@@ -33,9 +34,25 @@ function remember(language: string, slug: string) {
     return entry;
 }
 
+/** A hand-written landing page, fetched once like a documentation page. */
+const loadedHomes = new Map<string, Promise<HomeContent | null>>();
+
+function rememberHome(language: string) {
+    let entry = loadedHomes.get(language);
+
+    if (!entry) {
+        entry = loadHome(language).then((module) => module?.default ?? null);
+        loadedHomes.set(language, entry);
+    }
+
+    return entry;
+}
+
 export interface RouterApi {
     route: Route;
     page: DocPage | null;
+    /** The hand-written landing page of the open language, if it has one. */
+    home: HomeContent | null;
     pending: boolean;
     navigate: (href: string, options?: {replace?: boolean}) => void;
     prefetch: (href: string) => void;
@@ -67,6 +84,7 @@ function languageOf(route: Route) {
 export interface ProviderProps {
     initialPath: string;
     initialPage?: DocPage | null;
+    initialHome?: HomeContent | null;
     initialRoute?: Route;
     headCollector?: {current: Record<string, unknown>};
     children: React.ReactNode;
@@ -76,9 +94,10 @@ export interface ProviderProps {
  * Owns the open page. The server renders one of these per request; the browser keeps the same one
  * alive and swaps its contents, which is what makes a navigation feel like nothing reloaded.
  */
-export function SiteProvider({initialPath, initialPage, initialRoute, headCollector, children}: ProviderProps) {
+export function SiteProvider({initialPath, initialPage, initialHome, initialRoute, headCollector, children}: ProviderProps) {
     const [route, setRoute] = useState<Route>(() => initialRoute ?? parsePath(initialPath));
     const [page, setPage] = useState<DocPage | null>(initialPage ?? null);
+    const [home, setHome] = useState<HomeContent | null>(initialHome ?? null);
     const [pending, setPending] = useState(false);
     const collector = useMemo(() => headCollector ?? {current: {}}, [headCollector]);
 
@@ -117,6 +136,25 @@ export function SiteProvider({initialPath, initialPage, initialRoute, headCollec
                 );
                 setRoute(next);
                 setPage(body);
+                setHome(null);
+                setPending(false);
+            });
+
+            return;
+        }
+
+        if (next.kind === "home") {
+            setPending(true);
+
+            void rememberHome(next.language).then((body) => {
+                window.history[options?.replace ? "replaceState" : "pushState"](
+                    {},
+                    "",
+                    `${url.pathname}${url.search}${url.hash}`,
+                );
+                setRoute(next);
+                setPage(null);
+                setHome(body);
                 setPending(false);
             });
 
@@ -126,6 +164,7 @@ export function SiteProvider({initialPath, initialPage, initialRoute, headCollec
         window.history[options?.replace ? "replaceState" : "pushState"]({}, "", `${url.pathname}${url.search}${url.hash}`);
         setRoute(next);
         setPage(null);
+        setHome(null);
     }, []);
 
     const prefetch = useCallback((href: string) => {
@@ -134,6 +173,7 @@ export function SiteProvider({initialPath, initialPage, initialRoute, headCollec
         try {
             const next = parsePath(new URL(href, window.location.href).pathname);
             if (next.kind === "doc") void remember(next.language, next.slug).catch(() => null);
+            if (next.kind === "home") void rememberHome(next.language).catch(() => null);
         } catch {
             // A malformed address is the link's problem, not the page's.
         }
@@ -147,13 +187,14 @@ export function SiteProvider({initialPath, initialPage, initialRoute, headCollec
     useEffect(() => {
         if (typeof window === "undefined") return;
 
-        applyHead({...buildHead(route, page), ...collector.current});
+        applyHead({...buildHead(route, page, home), ...collector.current});
         themeModule.onRouteChange?.(route.kind === "redirect" || route.kind === "notfound" ? "/" : route.path);
-    }, [collector, page, route]);
+    }, [collector, home, page, route]);
 
     const value = useMemo<SiteValue>(() => ({
         route,
         page,
+        home,
         pending,
         navigate,
         prefetch,
@@ -168,7 +209,7 @@ export function SiteProvider({initialPath, initialPage, initialRoute, headCollec
         groupLabel: (group: string) => groupLabel(labels.docs, group),
         neighbours: (slug: string) => neighbours(language, slug),
         headCollector: collector,
-    }), [collector, language, labels, navigate, page, pending, prefetch, route, setLanguage]);
+    }), [collector, home, language, labels, navigate, page, pending, prefetch, route, setLanguage]);
 
     return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;
 }
@@ -192,6 +233,7 @@ export const useDocs = () => {
     return value.docs[value.language] ?? value.docs[defaultLanguage] ?? [];
 };
 export const useDoc = () => useSiteValue().page;
+export const useHome = () => useSiteValue().home;
 export const useOutline = () => useSiteValue().page?.outline ?? [];
 export const useLabels = (key: string): Record<string, string> => {
     const labels = useCopy();
@@ -210,3 +252,5 @@ export function useHead(head: {title?: string; description?: string; image?: str
         applyHead({...buildHead(route, page), ...JSON.parse(signature)});
     }, [headCollector, route, page, signature]);
 }
+
+

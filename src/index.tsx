@@ -11,6 +11,7 @@ export {
     useDoc,
     useDocs,
     useHead,
+    useHome,
     useLabels,
     useLanguage,
     useOutline,
@@ -45,6 +46,9 @@ export {Sidebar} from "./components/Sidebar";
 export {HomePage} from "./pages/Home";
 export {DocPage} from "./pages/Doc";
 
-export type {DocPage as DocPageData, DocSummary, Labels, SiteConfig, SiteLanguage, SiteTheme, ThemeModule} from "./app/data";
+export type {DocPage as DocPageData, DocSummary, HomeContent, Labels, SiteConfig, SiteLanguage, SiteTheme, ThemeModule} from "./app/data";
 export type {Route} from "./app/router";
 export type {Head} from "./app/head";
+
+
+

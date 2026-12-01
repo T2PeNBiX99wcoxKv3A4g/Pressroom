@@ -1,6 +1,6 @@
 /** The `<head>` of a page: the browser tab, the search result, and the card a link turns into. */
 import {copy, defaultLanguage, languages, site} from "./data";
-import type {DocPage} from "./data";
+import type {DocPage, HomeContent} from "./data";
 import {previewUrl} from "./preview";
 import {docPath, homePath, pagePath, translate, type Route} from "./router";
 
@@ -30,8 +30,11 @@ function labelOf(language: string) {
 }
 
 /** The page's own title, then the site's. */
-export function pageTitle(route: Route, page: DocPage | null) {
+export function pageTitle(route: Route, page: DocPage | null, home: HomeContent | null = null) {
     if (route.kind === "doc") return page?.title ? `${page.title} — ${site.name}` : site.name;
+    if (route.kind === "home" && home?.title) {
+        return home.title === site.name ? site.name : `${home.title} — ${site.name}`;
+    }
     if (route.kind === "page") {
         const labels = labelOf(route.language);
         const label = (labels.nav as Record<string, string> | undefined)?.[route.key] ?? route.key;
@@ -41,12 +44,14 @@ export function pageTitle(route: Route, page: DocPage | null) {
     return site.tagline ? `${site.name} — ${site.tagline}` : site.name;
 }
 
-export function buildHead(route: Route, page: DocPage | null): Head {
+export function buildHead(route: Route, page: DocPage | null, home: HomeContent | null = null): Head {
     const language = route.kind === "home" || route.kind === "doc" || route.kind === "page"
         ? route.language
         : defaultLanguage;
     const labels = labelOf(language);
-    const description = (route.kind === "doc" ? page?.description : "") || site.description || site.tagline;
+    const description = (route.kind === "doc" ? page?.description : "")
+        || (route.kind === "home" ? home?.description : "")
+        || site.description || site.tagline;
     const path = route.kind === "notfound" || route.kind === "redirect" ? homePath(language) : route.path;
     const image = previewUrl(site, route);
 
@@ -57,7 +62,7 @@ export function buildHead(route: Route, page: DocPage | null): Head {
     alternates.push({hreflang: "x-default", href: absolute(translate(route, defaultLanguage))});
 
     return {
-        title: pageTitle(route, page),
+        title: pageTitle(route, page, home),
         description,
         canonical: absolute(path),
         image,
@@ -185,3 +190,5 @@ export function applyHead(head: Head) {
         document.head.appendChild(element);
     }
 }
+
+

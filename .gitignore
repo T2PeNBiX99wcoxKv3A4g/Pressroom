@@ -4,3 +4,8 @@ dist/
 example/node_modules/
 *.tgz
 .DS_Store
+
+.idea/
+
+.edge-*/
+

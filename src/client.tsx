@@ -5,7 +5,7 @@ import React from "react";
 import {createRoot, hydrateRoot} from "react-dom/client";
 
 import {SiteApp} from "./App";
-import {loadPage, themeModule} from "./app/data";
+import {loadHome, loadPage, themeModule} from "./app/data";
 import {parsePath} from "./app/router";
 
 const path = window.location.pathname;
@@ -21,11 +21,12 @@ for (const href of themeModule.css ?? []) {
 
 async function boot() {
     const page = route.kind === "doc" ? (await loadPage(route.language, route.slug))?.default ?? null : null;
+    const home = route.kind === "home" ? (await loadHome(route.language))?.default ?? null : null;
     const container = document.getElementById("root");
 
     if (!container) throw new Error("Pressroom: the page has no <div id=\"root\">.");
 
-    const app = <SiteApp path={path} page={page}/>;
+    const app = <SiteApp path={path} page={page} home={home}/>;
 
     // A built page arrives with its markup; the dev server serves an empty one.
     if (container.firstElementChild) hydrateRoot(container, app);
@@ -33,3 +34,5 @@ async function boot() {
 }
 
 void boot();
+
+

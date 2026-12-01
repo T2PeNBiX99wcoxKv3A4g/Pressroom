@@ -1,7 +1,7 @@
 /** The shell every page shares: the bar, the progress line, the page itself and the footer. */
 import React, {useEffect, useRef} from "react";
 import {SiteProvider, useCopy, useLanguage, useRouter, useSite} from "./app/context";
-import type {DocPage} from "./app/data";
+import type {DocPage, HomeContent} from "./app/data";
 import {themeModule} from "./app/data";
 import {CustomPage} from "./pages/CustomPage";
 import {DocPage as Doc} from "./pages/Doc";
@@ -107,10 +107,13 @@ export function SiteShell() {
 }
 
 /** The whole site for one address; the server renders one, and the browser hydrates it. */
-export function SiteApp({path, page}: {path: string; page?: DocPage | null}) {
+export function SiteApp({path, page, home}: {path: string; page?: DocPage | null; home?: HomeContent | null}) {
     return (
-        <SiteProvider initialPath={path} initialPage={page}>
+        <SiteProvider initialPath={path} initialPage={page} initialHome={home}>
             <SiteShell/>
         </SiteProvider>
     );
 }
+
+
+

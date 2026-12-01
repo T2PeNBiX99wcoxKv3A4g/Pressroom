@@ -17,9 +17,11 @@ export const SITE_ID = "virtual:pressroom/site";
 export const THEME_ID = "virtual:pressroom/theme";
 export const SEARCH_ID = "virtual:pressroom/search";
 const PAGE_PREFIX = "virtual:pressroom/page/";
+const HOME_PREFIX = "virtual:pressroom/home/";
 
 const RESOLVED = (id) => `\0${id}`;
 const PAGE_OF = (language, slug) => `${PAGE_PREFIX}${encodeURIComponent(language)}/${encodeURIComponent(slug)}`;
+const HOME_OF = (language) => `${HOME_PREFIX}${encodeURIComponent(language)}`;
 const faviconNames = new Set(["favicon.svg", "favicon.png", "apple-touch-icon.png"]);
 
 /** Values that cannot travel to the browser (an `og.template` function) are dropped, not stringified. */
@@ -73,6 +75,11 @@ function siteModule(ctx) {
         })
         .join(",\n");
 
+    const homeLoaders = Object.entries(ctx.home ?? {})
+        .filter(([, home]) => home)
+        .map(([language]) => `    ${JSON.stringify(language)}: () => import(${JSON.stringify(HOME_OF(language))})`)
+        .join(",\n");
+
     return `export const site = ${serialise(site)};
 export const theme = ${serialise(ctx.site.theme)};
 export const languages = ${serialise(ctx.languages)};
@@ -88,9 +95,18 @@ const loaders = {
 ${loaders}
 };
 
+const homes = {
+${homeLoaders}
+};
+
 /** One page of documentation, loaded as its own chunk so navigation never waits for the whole site. */
 export function loadPage(language, slug) {
     return loaders[language]?.[slug]?.() ?? Promise.resolve(null);
+}
+
+/** The hand-written landing page of a language, when it has one. */
+export function loadHome(language) {
+    return homes[language]?.() ?? Promise.resolve(null);
 }
 
 /** Every page of a language, in sidebar order, with its neighbours for the previous/next links. */
@@ -174,7 +190,8 @@ export function pressroom(options = {}) {
         },
 
         resolveId(id) {
-            if (id === SITE_ID || id === THEME_ID || id === SEARCH_ID || id.startsWith(PAGE_PREFIX)) {
+            if (id === SITE_ID || id === THEME_ID || id === SEARCH_ID
+                || id.startsWith(PAGE_PREFIX) || id.startsWith(HOME_PREFIX)) {
                 return RESOLVED(id);
             }
 
@@ -191,6 +208,20 @@ export function pressroom(options = {}) {
 
             if (virtual === SEARCH_ID) {
                 return `export const index = ${serialise(searchIndex(await ctx()))};`;
+            }
+
+            if (virtual.startsWith(HOME_PREFIX)) {
+                const language = decodeURIComponent(virtual.slice(HOME_PREFIX.length));
+                const home = (await ctx()).home?.[language];
+
+                if (!home) return `export default null;`;
+                return `export default ${serialise({
+                    language: home.language,
+                    title: home.title,
+                    description: home.description,
+                    html: home.html,
+                    sections: home.sections,
+                })};`;
             }
 
             if (virtual.startsWith(PAGE_PREFIX)) {
