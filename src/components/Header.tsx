@@ -43,7 +43,10 @@ export function Header() {
                 setSearch((open) => !open);
             }
 
-            if (event.key === "Escape") setMenu(false);
+            if (event.key === "Escape") {
+                setMenu(false);
+                setLangOpen(false);
+            }
         };
 
         window.addEventListener("keydown", onKey);
@@ -51,7 +54,22 @@ export function Header() {
     }, []);
 
     // A new page closes the menu, so it never hangs over the content it just opened.
-    useEffect(() => setMenu(false), [route]);
+    useEffect(() => {
+        setMenu(false);
+        setLangOpen(false);
+    }, [route]);
+
+    // A click anywhere else closes the language menu.
+    useEffect(() => {
+        if (!langOpen) return;
+
+        const onDown = (event: MouseEvent) => {
+            if (!(event.target as Element).closest(".pr-lang")) setLangOpen(false);
+        };
+
+        document.addEventListener("mousedown", onDown);
+        return () => document.removeEventListener("mousedown", onDown);
+    }, [langOpen]);
 
     const flip = () => {
         const next = appearance === "dark" ? "light" : "dark";
@@ -175,17 +193,39 @@ export function Header() {
                     )}
 
                     {languages.length > 1 && (
-                        <label className="pr-tool pr-tool--select" title={theme.language ?? "Language"}>
-                            <GlobeIcon/>
-                            <select
+                        <div className="pr-lang">
+                            <button
+                                className="pr-tool pr-tool--lang"
+                                type="button"
+                                aria-expanded={langOpen}
                                 aria-label={theme.language ?? "Language"}
-                                value={language}
-                                onChange={(event) => setLanguage(event.target.value)}
+                                onClick={() => setLangOpen(!langOpen)}
                             >
-                                {languages.map((entry) => <option value={entry.id}
-                                                                  key={entry.id}>{entry.label}</option>)}
-                            </select>
-                        </label>
+                                <GlobeIcon/>
+                                <span>{languages.find((entry) => entry.id === language)?.label ?? language}</span>
+                                <ChevronDownIcon/>
+                            </button>
+
+                            {langOpen && (
+                                <ul className="pr-lang__menu">
+                                    {languages.map((entry) => (
+                                        <li key={entry.id}>
+                                            <button
+                                                className={entry.id === language ? "is-active" : undefined}
+                                                type="button"
+                                                onClick={() => {
+                                                    setLanguage(entry.id);
+                                                    setLangOpen(false);
+                                                    setMenu(false);
+                                                }}
+                                            >
+                                                {entry.label}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
                     )}
 
                     <button className="pr-tool pr-tool--appearance" type="button" onClick={flip}
