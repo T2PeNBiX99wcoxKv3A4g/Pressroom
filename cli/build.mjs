@@ -100,11 +100,9 @@ export async function build({root, outDir}) {
     const home = previewPath({kind: "home", language: context.defaultLanguage});
     if (existsSync(join(target, home))) copyPreview(home, target);
 
-    // 5. The files a crawler asks for.
+    // 5. The sitemap a crawler asks for. No robots.txt: GitHub Pages serves a project site under
+    // `/<project>/`, and a crawler only reads the file at the host root, so it could never see it.
     if (site.sitemap) writeFileSync(join(target, "sitemap.xml"), sitemap(context, routes), "utf8");
-    if (!existsSync(join(root, "public", "robots.txt"))) {
-        writeFileSync(join(target, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url.replace(/\/$/, "")}${site.base}sitemap.xml\n`, "utf8");
-    }
 
     await writeFavicons({site, publicDir: join(root, "public"), outDir: target});
 

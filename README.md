@@ -137,7 +137,6 @@ docs/.pressroom/dist/en-US/docs/index.html           redirect to the first page
 docs/.pressroom/dist/en-US/downloads/index.html      a page registered in theme/index.mjs
 docs/.pressroom/dist/404.html
 docs/.pressroom/dist/sitemap.xml                     every page and language, with hreflang alternates
-docs/.pressroom/dist/robots.txt                      unless public/robots.txt exists
 docs/.pressroom/dist/favicon.svg
 docs/.pressroom/dist/favicon.png
 docs/.pressroom/dist/apple-touch-icon.png
