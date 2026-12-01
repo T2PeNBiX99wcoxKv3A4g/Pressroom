@@ -3,7 +3,7 @@ import React, {useEffect, useState} from "react";
 import {useCopy, useLanguage, useRouter, useSite} from "../app/context";
 import {useVersion} from "../app/version";
 import {docPath, homePath, pagePath, withBase} from "../app/router";
-import {BookIcon, CodeIcon, GitHubIcon, GlobeIcon, HomeIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon} from "./icons";
+import {BookIcon, ChevronDownIcon, CloseIcon, CodeIcon, GitHubIcon, GlobeIcon, HomeIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon} from "./icons";
 import {Link} from "./Link";
 import {SearchDialog} from "./Search";
 
@@ -24,6 +24,7 @@ export function Header() {
     const {route, docs, navigate} = useRouter();
     const version = useVersion();
     const [menu, setMenu] = useState(false);
+    const [langOpen, setLangOpen] = useState(false);
     const [search, setSearch] = useState(false);
     const [appearance, setAppearance] = useState(() => initialTheme(site.appearance === "light" ? "light" : "dark"));
 
@@ -109,11 +110,56 @@ export function Header() {
                         </a>
                     )}
 
-                    {/* On a phone the appearance switch moves in here, so the bar keeps three controls. */}
-                    <button className="pr-nav__theme" type="button" onClick={flip}>
-                        {appearance === "dark" ? <MoonIcon/> : <SunIcon/>}
-                        {theme.appearance ?? "Appearance"}
-                    </button>
+                    {/* On a phone the language and the appearance switch live in the menu. */}
+                    <div className="pr-nav__section">
+                        {languages.length > 1 && (
+                            <div className="pr-nav__row">
+                                <button
+                                    className="pr-nav__row-button"
+                                    type="button"
+                                    aria-expanded={langOpen}
+                                    onClick={() => setLangOpen(!langOpen)}
+                                >
+                                    <GlobeIcon/>
+                                    <span>{languages.find((entry) => entry.id === language)?.label ?? language}</span>
+                                    <ChevronDownIcon/>
+                                </button>
+
+                                {langOpen && (
+                                    <div className="pr-nav__languages">
+                                        {languages.map((entry) => (
+                                            <button
+                                                className={entry.id === language ? "is-active" : undefined}
+                                                type="button"
+                                                key={entry.id}
+                                                onClick={() => {
+                                                    setLanguage(entry.id);
+                                                    setLangOpen(false);
+                                                    setMenu(false);
+                                                }}
+                                            >
+                                                {entry.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="pr-nav__row pr-nav__appearance">
+                            <span>{theme.appearance ?? "Appearance"}</span>
+                            <button
+                                className="pr-switch"
+                                type="button"
+                                role="switch"
+                                aria-checked={appearance === "light"}
+                                aria-label={theme.appearance ?? "Appearance"}
+                                onClick={flip}
+                            >
+                                <span className="pr-switch__knob"/>
+                            </button>
+                        </div>
+                    </div>
                 </nav>
 
                 <div className="pr-tools">
@@ -146,7 +192,7 @@ export function Header() {
 
                     <button className="pr-tool pr-burger" type="button" onClick={() => setMenu(!menu)}
                             aria-label={theme.menu ?? "Menu"}>
-                        <MenuIcon/>
+                        {menu ? <CloseIcon/> : <MenuIcon/>}
                     </button>
                 </div>
             </div>

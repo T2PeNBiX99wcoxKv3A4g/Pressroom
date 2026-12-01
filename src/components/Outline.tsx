@@ -2,10 +2,9 @@
 import React, {useEffect, useState} from "react";
 import {useCopy, useOutline} from "../app/context";
 
-export function Outline() {
+/** The headings themselves, shared by the desktop column and the phone's panel. */
+export function OutlineList({onPick}: {onPick?: () => void}) {
     const outline = useOutline();
-    const copy = useCopy();
-    const theme = (copy.theme ?? {}) as Record<string, string>;
     const [active, setActive] = useState("");
 
     useEffect(() => {
@@ -27,20 +26,35 @@ export function Outline() {
         return () => observer.disconnect();
     }, [outline]);
 
+    return (
+        <ul className="pr-outline__list">
+            {outline.map((heading) => (
+                <li key={heading.id}
+                    className={heading.depth > 2 ? "pr-outline__item is-nested" : "pr-outline__item"}>
+                    <a
+                        className={active === heading.id ? "is-active" : undefined}
+                        href={`#${heading.id}`}
+                        onClick={onPick}
+                    >
+                        {heading.text}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+export function Outline() {
+    const outline = useOutline();
+    const copy = useCopy();
+    const theme = (copy.theme ?? {}) as Record<string, string>;
+
     if (outline.length === 0) return null;
 
     return (
         <aside className="pr-outline">
             <p className="pr-outline__title">{theme.outline ?? "On this page"}</p>
-            <ul>
-                {outline.map((heading) => (
-                    <li key={heading.id}
-                        className={heading.depth > 2 ? "pr-outline__item is-nested" : "pr-outline__item"}>
-                        <a className={active === heading.id ? "is-active" : undefined}
-                           href={`#${heading.id}`}>{heading.text}</a>
-                    </li>
-                ))}
-            </ul>
+            <OutlineList/>
         </aside>
     );
 }

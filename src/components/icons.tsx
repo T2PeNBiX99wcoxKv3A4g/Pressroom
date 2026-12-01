@@ -114,3 +114,7 @@ export const CopyIcon = () => (
 export const CheckIcon = () => (
     <svg {...base}><path d="m5 13 4 4 10-10"/></svg>
 );
+
+export const ChevronDownIcon = () => (
+    <svg {...base} width={14} height={14}><path d="m6 9 6 6 6-6"/></svg>
+);

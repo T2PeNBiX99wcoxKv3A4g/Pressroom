@@ -18,6 +18,7 @@ export const labels = {
         footer: "Released under the MIT License.",
         theme: {
             outline: "On this page",
+        returnToTop: "Return to top",
             previous: "Previous",
             next: "Next",
             lastUpdated: "Last updated",
@@ -84,6 +85,7 @@ export const labels = {
         footer: "MIT ライセンスで公開しています。",
         theme: {
             outline: "このページ",
+        returnToTop: "トップへ戻る",
             previous: "前へ",
             next: "次へ",
             lastUpdated: "最終更新",
@@ -150,6 +152,7 @@ export const labels = {
         footer: "以 MIT 授权发布。",
         theme: {
             outline: "本页内容",
+        returnToTop: "返回顶部",
             previous: "上一页",
             next: "下一页",
             lastUpdated: "最后更新",
@@ -213,6 +216,7 @@ export const labels = {
         footer: "以 MIT 授權發布。",
         theme: {
             outline: "本頁內容",
+        returnToTop: "回到頂部",
             previous: "上一頁",
             next: "下一頁",
             lastUpdated: "最後更新",

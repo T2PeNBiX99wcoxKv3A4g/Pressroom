@@ -1,29 +1,33 @@
 /** One documentation page: the sidebar, the rendered Markdown, the outline and the pager. */
 import React, {useEffect, useState} from "react";
-import {useCopy, useDoc} from "../app/context";
-import {MenuIcon} from "../components/icons";
-import {Outline} from "../components/Outline";
+import {useCopy, useDoc, useOutline} from "../app/context";
+import {ChevronDownIcon, MenuIcon} from "../components/icons";
+import {Outline, OutlineList} from "../components/Outline";
 import {Pager} from "../components/Pager";
 import {Sidebar} from "../components/Sidebar";
 
 export function DocPage() {
     const page = useDoc();
     const copy = useCopy();
+    const outline = useOutline();
     const theme = (copy.theme ?? {}) as Record<string, string>;
     const [body, setBody] = useState(page?.html ?? "");
     const [tree, setTree] = useState(false);
+    const [contents, setContents] = useState(false);
 
-    // The drawer closes with Escape, like every other overlay on the site.
+    // Both overlays close with Escape, like every other overlay on the site.
     useEffect(() => {
-        if (!tree) return;
+        if (!tree && !contents) return;
 
         const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setTree(false);
+            if (event.key !== "Escape") return;
+            setTree(false);
+            setContents(false);
         };
 
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [tree]);
+    }, [tree, contents]);
 
     // A page built from a file the repository owns reads the newest copy; the built body stays if that fails.
     useEffect(() => {
@@ -48,10 +52,55 @@ export function DocPage() {
 
     return (
         <div className="pr-layout">
-            <button className="pr-sidebar__toggle" type="button" onClick={() => setTree(true)} aria-expanded={tree}>
-                <MenuIcon/>
-                {theme.menu ?? "Menu"}
-            </button>
+            {/* On a phone this bar holds the two things the page is navigated with. */}
+            <div className="pr-local-nav">
+                <button
+                    className="pr-local-nav__button"
+                    type="button"
+                    aria-expanded={tree}
+                    onClick={() => {
+                        setContents(false);
+                        setTree(true);
+                    }}
+                >
+                    <MenuIcon/>
+                    {theme.menu ?? "Menu"}
+                </button>
+
+                {outline.length > 0 && (
+                    <button
+                        className="pr-local-nav__button"
+                        type="button"
+                        aria-expanded={contents}
+                        onClick={() => {
+                            setTree(false);
+                            setContents(!contents);
+                        }}
+                    >
+                        {theme.outline ?? "On this page"}
+                        <ChevronDownIcon/>
+                    </button>
+                )}
+
+                {contents && (
+                    <>
+                        <div className="pr-local-nav__backdrop" onClick={() => setContents(false)} aria-hidden="true"/>
+                        <div className="pr-local-nav__panel">
+                            <button
+                                className="pr-local-nav__top"
+                                type="button"
+                                onClick={() => {
+                                    setContents(false);
+                                    window.scrollTo({top: 0, behavior: "smooth"});
+                                }}
+                            >
+                                {theme.returnToTop ?? "Return to top"}
+                            </button>
+                            <OutlineList onPick={() => setContents(false)}/>
+                        </div>
+                    </>
+                )}
+            </div>
 
             <Sidebar open={tree} onClose={() => setTree(false)}/>
 

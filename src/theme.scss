@@ -675,20 +675,17 @@ h4 {
   margin-top: 20px;
 }
 
-/* The docs tree is a drawer on a phone; its handle is a bar above the page, as VitePress draws it. */
-.pr-sidebar__toggle {
-  @include upto($narrow) {
-    display: inline-flex;
-  }
-
+/* The phone gets one bar with the two things a page is navigated by: the tree and the outline. */
+.pr-local-nav {
   display: none;
-  grid-column: 1 / -1;
+}
+
+.pr-local-nav__button {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 -16px 4px;
-  padding: 14px 16px;
+  padding: 14px 0;
   border: 0;
-  border-bottom: 1px solid var(--pr-border);
   background: transparent;
   color: var(--pr-text-soft);
   font: inherit;
@@ -699,6 +696,67 @@ h4 {
   &:hover {
     color: var(--pr-text);
   }
+
+  &[aria-expanded="true"] {
+    color: var(--pr-text);
+  }
+
+  svg:last-child {
+    transition: transform 160ms ease;
+  }
+
+  &[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+  }
+}
+
+.pr-local-nav__panel {
+  position: fixed;
+  top: calc(var(--pr-bar-height, 51px) + 56px);
+  right: 12px;
+  left: 12px;
+  z-index: 1;
+  max-height: 62vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 10px;
+  border: 1px solid var(--pr-border-strong);
+  border-radius: 12px;
+  background: var(--pr-bg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: pr-drop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pr-local-nav__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.35);
+  animation: pr-fade 160ms ease both;
+}
+
+.pr-local-nav__top {
+  display: block;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--pr-border);
+  background: transparent;
+  color: var(--pr-accent);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pr-local-nav__panel .pr-outline__list {
+  border-left: 0;
+  padding-top: 6px;
+}
+
+.pr-local-nav__panel .pr-outline__item a {
+  padding-left: 0;
+  font-size: 0.88rem;
 }
 
 /* The drawer is a phone thing; on a wide screen the tree is simply there. */
@@ -726,27 +784,104 @@ h4 {
   display: none;
 }
 
-/* The appearance switch, shown in the menu on a phone. */
-.pr-nav__theme {
+/* The language and the appearance switch join the menu on a phone, not the bar. */
+.pr-nav__section {
   display: none;
+}
+
+.pr-nav__row-button {
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  margin-top: 4px;
-  padding: 10px 12px;
+  padding: 11px 12px;
   border: 0;
-  border-top: 1px solid var(--pr-border);
-  border-radius: 0;
   background: transparent;
   color: var(--pr-text-soft);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   text-align: left;
   cursor: pointer;
 
-  &:hover {
-    color: var(--pr-text);
+  span {
+    flex: 1;
   }
+
+  svg:last-child {
+    transition: transform 160ms ease;
+  }
+
+  &[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+  }
+}
+
+.pr-nav__languages {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 6px 36px;
+
+  button {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--pr-text-soft);
+    font: inherit;
+    font-size: 0.88rem;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--pr-text);
+    }
+
+    &.is-active {
+      color: var(--pr-text);
+      background: color-mix(in srgb, var(--pr-accent) 14%, transparent);
+    }
+  }
+}
+
+.pr-nav__appearance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 9px 12px 9px 14px;
+  border: 1px solid var(--pr-border);
+  border-radius: 10px;
+  background: var(--pr-card);
+  color: var(--pr-text-soft);
+  font-size: 0.92rem;
+}
+
+.pr-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--pr-border-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pr-accent) 18%, transparent);
+  cursor: pointer;
+}
+
+.pr-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pr-text);
+  transition: transform 160ms ease;
+}
+
+.pr-switch[aria-checked="true"] .pr-switch__knob {
+  transform: translateX(20px);
 }
 
 .pr-sidebar__title {
@@ -811,7 +946,7 @@ h4 {
   margin: 0 0 8px;
 }
 
-.pr-outline ul {
+.pr-outline__list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1348,6 +1483,7 @@ h4 {
   }
 
   .pr-tool--select {
+    display: none;
     border-color: transparent;
     background: transparent;
 
@@ -1395,8 +1531,13 @@ h4 {
     font-size: 0.92rem;
   }
 
-  .pr-nav__theme {
+  .pr-nav__section {
     display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--pr-border);
   }
 
   .pr-main {
@@ -1431,8 +1572,18 @@ h4 {
     }
   }
 
-  .pr-sidebar__toggle {
-    display: inline-flex;
+  .pr-local-nav {
+    position: sticky;
+    top: var(--pr-bar-height, 51px);
+    z-index: 32;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -20px -16px 10px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--pr-border);
+    background: var(--pr-bg);
   }
 
   .pr-sidebar__head {
@@ -1469,6 +1620,15 @@ h4 {
   .pr-pager__link--next {
     text-align: left;
     align-items: flex-start;
+  }
+}
+
+@keyframes pr-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
