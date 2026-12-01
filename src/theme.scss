@@ -1164,11 +1164,20 @@ h4 {
   color: var(--pr-text-muted);
   opacity: 0;
   text-decoration: none;
+  transition: opacity 160ms ease, color 160ms ease, transform 160ms ease;
+  transform: translateY(-1px);
 }
 
+.pr-doc__body h1:hover .pr-anchor,
 .pr-doc__body h2:hover .pr-anchor,
-.pr-doc__body h3:hover .pr-anchor {
+.pr-doc__body h3:hover .pr-anchor,
+.pr-doc__body h4:hover .pr-anchor,
+.pr-anchor:focus-visible {
   opacity: 1;
+}
+
+.pr-anchor:hover {
+  color: var(--pr-accent);
 }
 
 .pr-doc__body code {

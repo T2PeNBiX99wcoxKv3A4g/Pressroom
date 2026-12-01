@@ -128,13 +128,13 @@ export function createRenderer({resolve, code = {}, externalLinks = true}) {
                 const inner = this.parser.parseInline(token.tokens);
                 const text = token.text.replace(/[*_`~[\]]/g, "").trim();
 
-                if (token.depth === 1) return `<h1>${inner}</h1>`;
-
                 let id = slugify(text);
                 const seen = used.get(id) ?? 0;
                 used.set(id, seen + 1);
                 if (seen > 0) id = `${id}-${seen + 1}`;
-                if (token.depth <= 3) headings.push({id, text, depth: token.depth});
+
+                // The outline and the section map only follow h2 and h3; every heading gets an anchor.
+                if (token.depth > 1 && token.depth <= 3) headings.push({id, text, depth: token.depth});
 
                 return `<h${token.depth} id="${escapeHtml(id)}">${inner}` +
                     `<a class="pr-anchor" href="#${escapeHtml(id)}" aria-hidden="true">#</a>` +
