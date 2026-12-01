@@ -1,6 +1,7 @@
 /** One documentation page: the sidebar, the rendered Markdown, the outline and the pager. */
 import React, {useEffect, useState} from "react";
 import {useCopy, useDoc} from "../app/context";
+import {MenuIcon} from "../components/icons";
 import {Outline} from "../components/Outline";
 import {Pager} from "../components/Pager";
 import {Sidebar} from "../components/Sidebar";
@@ -10,6 +11,19 @@ export function DocPage() {
     const copy = useCopy();
     const theme = (copy.theme ?? {}) as Record<string, string>;
     const [body, setBody] = useState(page?.html ?? "");
+    const [tree, setTree] = useState(false);
+
+    // The drawer closes with Escape, like every other overlay on the site.
+    useEffect(() => {
+        if (!tree) return;
+
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setTree(false);
+        };
+
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [tree]);
 
     // A page built from a file the repository owns reads the newest copy; the built body stays if that fails.
     useEffect(() => {
@@ -34,7 +48,12 @@ export function DocPage() {
 
     return (
         <div className="pr-layout">
-            <Sidebar/>
+            <button className="pr-sidebar__toggle" type="button" onClick={() => setTree(true)} aria-expanded={tree}>
+                <MenuIcon/>
+                {theme.menu ?? "Menu"}
+            </button>
+
+            <Sidebar open={tree} onClose={() => setTree(false)}/>
 
             <article
                 className="pr-doc"

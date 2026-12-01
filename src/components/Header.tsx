@@ -38,11 +38,16 @@ export function Header() {
                 event.preventDefault();
                 setSearch((open) => !open);
             }
+
+            if (event.key === "Escape") setMenu(false);
         };
 
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
     }, []);
+
+    // A new page closes the menu, so it never hangs over the content it just opened.
+    useEffect(() => setMenu(false), [route]);
 
     const flip = () => {
         const next = appearance === "dark" ? "light" : "dark";
@@ -103,6 +108,12 @@ export function Header() {
                             <GitHubIcon/>GitHub
                         </a>
                     )}
+
+                    {/* On a phone the appearance switch moves in here, so the bar keeps three controls. */}
+                    <button className="pr-nav__theme" type="button" onClick={flip}>
+                        {appearance === "dark" ? <MoonIcon/> : <SunIcon/>}
+                        {theme.appearance ?? "Appearance"}
+                    </button>
                 </nav>
 
                 <div className="pr-tools">
@@ -128,7 +139,8 @@ export function Header() {
                         </label>
                     )}
 
-                    <button className="pr-tool" type="button" onClick={flip} title={theme.appearance ?? "Appearance"}>
+                    <button className="pr-tool pr-tool--appearance" type="button" onClick={flip}
+                            title={theme.appearance ?? "Appearance"}>
                         {appearance === "dark" ? <SunIcon/> : <MoonIcon/>}
                     </button>
 

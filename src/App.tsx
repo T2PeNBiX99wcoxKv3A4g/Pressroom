@@ -64,10 +64,22 @@ export function SiteShell() {
         navigate(`${url.pathname}${url.search}${url.hash}`);
     };
 
+    // The drawer on a phone hangs below the bar, so the bar has to say how tall it is.
+    useEffect(() => {
+        const header = document.querySelector(".pr-header");
+        if (!header) return;
+
+        const measure = () => document.documentElement.style.setProperty("--pr-bar-height", `${header.clientHeight}px`);
+        measure();
+
+        const observer = new ResizeObserver(measure);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, []);
+
     // The page decides where the reader lands: an anchor if the address has one, the top otherwise.
     useEffect(() => {
         if (route.kind === "redirect" || route.kind === "notfound") return;
-
         const hash = window.location.hash;
         if (hash) {
             const target = document.getElementById(decodeURIComponent(hash.slice(1)));

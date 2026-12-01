@@ -157,7 +157,9 @@ h4 {
 }
 
 .pr-enter {
-  animation: pr-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* ackwards and not oth: a finished animation must not leave a transform, or
+   fixed drawers would be positioned against this box instead of the window. */
+  animation: pr-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes pr-enter {
@@ -673,13 +675,78 @@ h4 {
   margin-top: 20px;
 }
 
-/* On a phone the documentation list folds away, so the page itself stays near the top. */
-.pr-sidebar__panel > summary {
+/* The docs tree is a drawer on a phone; its handle is a bar above the page, as VitePress draws it. */
+.pr-sidebar__toggle {
+  @include upto($narrow) {
+    display: inline-flex;
+  }
+
+  display: none;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -16px 4px;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--pr-border);
+  background: transparent;
+  color: var(--pr-text-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color 140ms ease;
+
+  &:hover {
+    color: var(--pr-text);
+  }
+}
+
+/* The drawer is a phone thing; on a wide screen the tree is simply there. */
+.pr-sidebar__head {
   display: none;
 }
 
-.pr-sidebar__panel > nav {
-  display: block;
+.pr-sidebar__close {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pr-text-soft);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--pr-text);
+    background: color-mix(in srgb, var(--pr-accent) 10%, transparent);
+  }
+}
+
+/* The shade behind the drawer and the menu. */
+.pr-backdrop {
+  display: none;
+}
+
+/* The appearance switch, shown in the menu on a phone. */
+.pr-nav__theme {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 0;
+  border-top: 1px solid var(--pr-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pr-text-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--pr-text);
+  }
 }
 
 .pr-sidebar__title {
@@ -1262,73 +1329,137 @@ h4 {
   .pr-header__inner {
     flex-wrap: wrap;
     gap: 8px 12px;
-    padding: 10px 16px;
+    padding: 10px 12px;
   }
 
-  .pr-nav {
+  /* Three controls and nothing else: search, language, menu. The appearance switch is in the menu. */
+  .pr-tool--appearance,
+  .pr-tool__key {
     display: none;
-    width: 100%;
-    margin-left: 0;
-    flex-direction: column;
-    align-items: stretch;
-    padding-bottom: 6px;
   }
 
-  .pr-nav.is-open {
-    display: flex;
+  /* With the links hidden the tools are the only thing on the right, so they hold that edge. */
+  .pr-tools {
+    margin-left: auto;
+  }
+
+  .pr-tool {
+    padding: 7px 8px;
+  }
+
+  .pr-tool--select {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover,
+    &:focus-within {
+      border-color: var(--pr-border);
+      background: var(--pr-card);
+    }
   }
 
   .pr-burger {
     display: inline-flex;
   }
 
-  .pr-tool__key {
-    display: none;
+  /* The menu drops out of the bar with a short slide, instead of appearing in one frame. */
+  .pr-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    display: flex;
+    width: auto;
+    margin-left: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 8px 12px 12px;
+    border-bottom: 1px solid var(--pr-border);
+    background: var(--pr-bg);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+
+    &:not(.is-open) {
+      display: none;
+    }
+
+    &.is-open {
+      animation: pr-drop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  .pr-nav__link {
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+
+  .pr-nav__theme {
+    display: flex;
   }
 
   .pr-main {
-    padding: 24px 16px 56px;
+    padding: 20px 16px 56px;
   }
 
   .pr-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The docs tree leaves the flow: it is a drawer now, shut until it is asked for. */
   .pr-sidebar {
-    position: static;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 75;
+    width: min(84vw, 320px);
     max-height: none;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--pr-border);
+    top: var(--pr-bar-height, 51px);
+    padding: 12px 14px 28px;
+    border-right: 1px solid var(--pr-border);
+    background: var(--pr-bg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 260ms;
+    visibility: hidden;
+
+    &.is-open {
+      transform: translateX(0);
+      visibility: visible;
+    }
   }
 
-  .pr-sidebar__panel > summary {
+  .pr-sidebar__toggle {
+    display: inline-flex;
+  }
+
+  .pr-sidebar__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
-    border: 1px solid var(--pr-border);
-    border-radius: 8px;
-    background: var(--pr-card);
+    margin: -12px -14px 14px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--pr-border);
     color: var(--pr-text-soft);
     font-size: 0.85rem;
-    cursor: pointer;
-    list-style: none;
   }
 
-  .pr-sidebar__panel > summary::-webkit-details-marker {
-    display: none;
-  }
+  .pr-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
 
-  .pr-sidebar__panel > summary::after {
-    content: "▾";
-  }
-
-  .pr-sidebar__panel:not([open]) > summary::after {
-    content: "▸";
-  }
-
-  .pr-sidebar__panel[open] > nav {
-    margin-top: 12px;
+    &.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
   }
 
   .pr-pager__links {
@@ -1338,6 +1469,17 @@ h4 {
   .pr-pager__link--next {
     text-align: left;
     align-items: flex-start;
+  }
+}
+
+@keyframes pr-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
