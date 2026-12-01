@@ -1,6 +1,6 @@
 {
   "name": "@t2penbix99wcoxkv3a4g/pressroom",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A static site generator and documentation theme for React: real HTML per page, prefetched navigation, JavaScript labels and generated preview images.",
   "keywords": [
     "documentation",

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.2](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.1..v0.2.2) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(theme)* Hover states that move - ([c982112](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/c982112a4901b78a8b29a20c775d159c790ef5d0))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([ff0dfdc](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/ff0dfdcee8d9b66258725c5e64cf5061c5ca8e55))
+
+
 ## [0.2.1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.0..v0.2.1) - 2026-12-01
 
 ### 🐛 Bug Fixes
