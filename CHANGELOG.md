@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.0..v0.2.1) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(page)* An outline and a title that hold for a page read from the repository - ([45357d6](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/45357d63b5a1c0997c9cf3ac3f7d9fca3658d537))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([d1946f8](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/d1946f8cb170ee4e48e252d8b9497b9413c39bf8))
+
+
 ## [0.2.0](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.1.1..v0.2.0) - 2026-12-01
 
 ### ⛰️  Features
