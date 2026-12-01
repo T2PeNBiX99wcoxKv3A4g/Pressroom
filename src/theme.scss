@@ -1751,7 +1751,9 @@ h4 {
     padding: 10px 12px;
   }
 
-  /* Three controls and nothing else: search, language, menu. The appearance switch is in the menu. */
+  /* Two controls and nothing else: the search and the menu. The language and the appearance
+     switches are both in the menu, so the bar does not repeat them. */
+  .pr-lang,
   .pr-tool--appearance,
   .pr-tool__key {
     display: none;
