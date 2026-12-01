@@ -1,11 +1,13 @@
 /** The top bar: brand, navigation, and the tools (search, language, appearance, menu). */
 import React, {useEffect, useState} from "react";
 import {useCopy, useLanguage, useRouter, useSite} from "../app/context";
+import {themeModule} from "../app/data";
 import {useVersion} from "../app/version";
 import {docPath, homePath, pagePath, withBase} from "../app/router";
 import {BookIcon, ChevronDownIcon, CloseIcon, CodeIcon, GitHubIcon, GlobeIcon, HomeIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon} from "./icons";
 import {Link} from "./Link";
-import {SearchDialog} from "./Search";
+import {SearchDialog as BuiltInSearch} from "./Search";
+
 
 /** Remembered choice wins; otherwise the browser's preference, then the site's own default. */
 function initialTheme(fallback: string) {
@@ -19,6 +21,7 @@ function initialTheme(fallback: string) {
 
 export function Header() {
     const site = useSite();
+    const Search = themeModule.slots?.search ?? BuiltInSearch;
     const copy = useCopy();
     const {language, languages, setLanguage} = useLanguage();
     const {route, docs, navigate} = useRouter();
@@ -197,7 +200,7 @@ export function Header() {
                 </div>
             </div>
 
-            {search && <SearchDialog onClose={() => setSearch(false)} onOpenPage={(href) => {
+            {search && <Search onClose={() => setSearch(false)} onOpenPage={(href) => {
                 setSearch(false);
                 navigate(href);
             }}/>}

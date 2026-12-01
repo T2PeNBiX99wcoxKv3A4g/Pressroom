@@ -7,22 +7,27 @@ import {CustomPage} from "./pages/CustomPage";
 import {DocPage as Doc} from "./pages/Doc";
 import {HomePage} from "./pages/Home";
 import {NotFound} from "./pages/NotFound";
-import {Footer} from "./components/Footer";
-import {Header} from "./components/Header";
+import {Footer as BuiltInFooter} from "./components/Footer";
+import {Header as BuiltInHeader} from "./components/Header";
 
 function Page() {
     const {route} = useRouter();
+    const Missing = themeModule.slots?.notFound ?? NotFound;
 
     if (route.kind === "doc") return <Doc key={`${route.language}/${route.slug}`}/>;
     if (route.kind === "page") return <CustomPage key={`${route.language}/${route.key}`}/>;
     if (route.kind === "home") return <HomePage/>;
 
-    return <NotFound/>;
+    return <Missing/>;
 }
 
 /** The site around the page: everything that does not change when the page does. */
 export function SiteShell() {
     const {route, pending, navigate, prefetch} = useRouter();
+    const slots = themeModule.slots ?? {};
+    const Header = slots.header ?? BuiltInHeader;
+    const Footer = slots.footer ?? BuiltInFooter;
+    const Banner = slots.banner;
     const copy = useCopy();
     const site = useSite();
     const {language} = useLanguage();
@@ -106,11 +111,14 @@ export function SiteShell() {
                 <a className="pr-skip" href="#content">{theme.skip ?? "Skip to content"}</a>
                 <div className="pr-progress" data-active={pending ? "true" : undefined}/>
                 <Header/>
+                {Banner && <Banner/>}
                 <main className="pr-main" id="content" data-pending={pending ? "true" : undefined}>
                     {/* A new key remounts the page, which is what lets it fade in. */}
                     <div className="pr-enter"
                          key={route.kind === "redirect" || route.kind === "notfound" ? "not-found" : route.path}>
+                        {slots.pageStart && <slots.pageStart language={language}/>}
                         <Page/>
+                        {slots.pageEnd && <slots.pageEnd language={language}/>}
                     </div>
                 </main>
                 <Footer/>

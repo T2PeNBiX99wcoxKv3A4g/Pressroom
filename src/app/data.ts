@@ -107,6 +107,28 @@ export interface ThemeModule {
         features?: React.ComponentType<{ size?: number }>[];
         platforms?: React.ComponentType<{ size?: number }>[];
     };
+    /**
+     * The shell, piece by piece. Anything left out stays the framework's own; anything given replaces
+     * it, with the same props the built-in takes. The pieces are exported from
+     * `@t2penbix99wcoxkv3a4g/pressroom/client`, so a slot can wrap one instead of rewriting it.
+     */
+    slots?: {
+        header?: React.ComponentType;
+        footer?: React.ComponentType;
+        /** Between the bar and the page, for an announcement or a banner. */
+        banner?: React.ComponentType;
+        sidebar?: React.ComponentType<{ open?: boolean; onClose?: () => void }>;
+        outline?: React.ComponentType;
+        pager?: React.ComponentType;
+        search?: React.ComponentType<{ onClose: () => void; onOpenPage: (href: string) => void }>;
+        notFound?: React.ComponentType;
+        /** Around the page, inside `<main>`. */
+        pageStart?: React.ComponentType<{ language: string }>;
+        pageEnd?: React.ComponentType<{ language: string }>;
+        /** Inside a documentation article, around the rendered Markdown. */
+        docStart?: React.ComponentType<{ language: string; slug: string }>;
+        docEnd?: React.ComponentType<{ language: string; slug: string }>;
+    };
     /** Stylesheets the site adds after the framework's own, as URLs (`public/` or a full URL). */
     css?: string[];
     /** Wraps the whole site, for a banner, analytics or a provider of the project's own. */

@@ -1,15 +1,21 @@
 /** One documentation page: the sidebar, the rendered Markdown, the outline and the pager. */
 import React, {useEffect, useState} from "react";
-import {useCopy, useDoc, useOutline} from "../app/context";
+import {useCopy, useDoc, useLanguage, useOutline} from "../app/context";
+import {themeModule} from "../app/data";
 import {ChevronDownIcon, MenuIcon} from "../components/icons";
-import {Outline, OutlineList} from "../components/Outline";
-import {Pager} from "../components/Pager";
-import {Sidebar} from "../components/Sidebar";
+import {Outline as BuiltInOutline, OutlineList} from "../components/Outline";
+import {Pager as BuiltInPager} from "../components/Pager";
+import {Sidebar as BuiltInSidebar} from "../components/Sidebar";
 
 export function DocPage() {
     const page = useDoc();
     const copy = useCopy();
     const outline = useOutline();
+    const {language} = useLanguage();
+    const slots = themeModule.slots ?? {};
+    const Sidebar = slots.sidebar ?? BuiltInSidebar;
+    const Outline = slots.outline ?? BuiltInOutline;
+    const Pager = slots.pager ?? BuiltInPager;
     const theme = (copy.theme ?? {}) as Record<string, string>;
     const [body, setBody] = useState(page?.html ?? "");
     const [tree, setTree] = useState(false);
@@ -119,8 +125,10 @@ export function DocPage() {
                     });
                 }}
             >
+                {slots.docStart && <slots.docStart language={language} slug={page.slug}/>}
                 <div className="pr-doc__body" dangerouslySetInnerHTML={{__html: body}}/>
                 <Pager/>
+                {slots.docEnd && <slots.docEnd language={language} slug={page.slug}/>}
             </article>
 
             <Outline/>

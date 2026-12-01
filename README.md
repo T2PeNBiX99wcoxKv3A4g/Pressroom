@@ -299,6 +299,55 @@ export default {pages: {scripts: Scripts}};
 `data` is plain JSON: the config runs in Node, so it can read files itself or with `collectFiles`, and
 the browser receives the result. Nothing about `scripts` — or any other page — lives in the framework.
 
+## The shell, piece by piece
+
+`slots` replaces any part of the shell with a component of the project's own. Anything left out stays
+the framework's:
+
+```js
+// theme/index.mjs
+import Feedback from "./Feedback.tsx";
+import {Header, Sidebar} from "@t2penbix99wcoxkv3a4g/pressroom/client";
+
+export default {
+    slots: {
+        header: MyHeader,        // the bar, entirely
+        footer: MyFooter,
+        banner: Announcement,    // between the bar and the page
+        sidebar: MyTree,         // gets {open, onClose} like the built-in
+        outline: MyOutline,
+        pager: MyPager,
+        search: MySearch,        // gets {onClose, onOpenPage}
+        notFound: MyMissing,
+        pageStart: Above,        // inside <main>, before the page
+        pageEnd: Below,
+        docStart: Intro,         // inside the article, before the Markdown
+        docEnd: Feedback,        // and after it
+    },
+};
+```
+
+A slot can wrap the built-in instead of rewriting it, because every piece is exported:
+
+```tsx
+import {Header} from "@t2penbix99wcoxkv3a4g/pressroom/client";
+
+export function MyHeader() {
+    return <><div className="announcement">…</div><Header/></>;
+}
+```
+
+| Exported piece | What it draws |
+| --- | --- |
+| `Header`, `Footer` | The bar and the line under the page |
+| `Sidebar`, `Outline`, `Pager` | The docs tree, the headings, the previous/next links |
+| `SearchDialog` | The search dialog |
+| `Link` | Internal navigation with prefetch |
+| `HomePage`, `DocPage` | The two page templates, for a project building its own |
+
+Between `slots`, `pages`, `home`, `icons`, `Layout`, `enhance` and a stylesheet in `theme/`, nothing in
+the rendered page is fixed by the framework.
+
 ## Client API
 
 ```tsx
