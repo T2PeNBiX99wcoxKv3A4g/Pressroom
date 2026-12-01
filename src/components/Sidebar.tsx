@@ -12,6 +12,26 @@ interface SidebarProps {
     onClose?: () => void;
 }
 
+const STORAGE = "pressroom.sidebar.closed";
+
+/** The groups a reader folded away, kept in the browser so a page change does not open them again. */
+function readClosed(): string[] {
+    try {
+        const stored = JSON.parse(window.localStorage.getItem(STORAGE) ?? "[]");
+        return Array.isArray(stored) ? stored.filter((entry) => typeof entry === "string") : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveClosed(groups: string[]) {
+    try {
+        window.localStorage.setItem(STORAGE, JSON.stringify(groups));
+    } catch {
+        // A browser that refuses storage keeps the state for this page only.
+    }
+}
+
 export function Sidebar({open = false, onClose}: SidebarProps) {
     const docs = useDocs();
     const copy = useCopy();
@@ -38,10 +58,18 @@ export function Sidebar({open = false, onClose}: SidebarProps) {
     }, [open]);
 
     const toggle = (group: string) => {
-        setClosed((entries) => entries.includes(group)
-            ? entries.filter((entry) => entry !== group)
-            : [...entries, group]);
+        setClosed((entries) => {
+            const next = entries.includes(group)
+                ? entries.filter((entry) => entry !== group)
+                : [...entries, group];
+
+            saveClosed(next);
+            return next;
+        });
     };
+
+    // The stored folds are applied after the first paint, so the server's markup still matches.
+    useEffect(() => setClosed(readClosed()), []);
 
     return (
         <>
