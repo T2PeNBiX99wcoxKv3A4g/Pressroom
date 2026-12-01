@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.5](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.4..v0.2.5) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(header)* A language switch that takes the tap, and the theme the system asks for - ([28dd596](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/28dd596ba51f1d4de12c203d7afbfb02e094ed0a))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([bbc97a1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/bbc97a17f4cd74d2b04139d51364e4cccd5f5eaa))
+
+
 ## [0.2.4](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.3..v0.2.4) - 2026-12-01
 
 ### 🐛 Bug Fixes
