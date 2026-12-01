@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.3](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.2..v0.2.3) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(theme)* No text caret or selection in the shell - ([bf815b3](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/bf815b3b8ed5ecf92b45db776ff484aa59b3de0b))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([a643578](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/a64357876eeb0f4c5bc2074a35b6d0affab0459e))
+
+
 ## [0.2.2](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.1..v0.2.2) - 2026-12-01
 
 ### 🐛 Bug Fixes
