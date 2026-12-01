@@ -56,18 +56,22 @@ export function Header() {
             <div className="pr-header__inner">
                 <div className="pr-brand">
                     <Link className="pr-brand__link" href={withBase(homePath(language))}>
-                        {site.icon && <img className="pr-brand__icon" src={`${site.base}${site.icon.replace(/^\.?\//, "")}`} alt=""/>}
+                        {site.icon &&
+                            <img className="pr-brand__icon" src={`${site.base}${site.icon.replace(/^\.?\//, "")}`}
+                                 alt=""/>}
                         <span>{site.name}</span>
                     </Link>
                     {version && (
-                        <a className="pr-version" href={site.releases} target="_blank" rel="noreferrer" title={`${nav.version ?? "Version"} ${version}`}>
+                        <a className="pr-version" href={site.releases} target="_blank" rel="noreferrer"
+                           title={`${nav.version ?? "Version"} ${version}`}>
                             v{version}
                         </a>
                     )}
                 </div>
 
                 <nav className={menu ? "pr-nav is-open" : "pr-nav"}>
-                    <Link className={route.kind === "home" ? "pr-nav__link is-active" : "pr-nav__link"} href={withBase(homePath(language))}>
+                    <Link className={route.kind === "home" ? "pr-nav__link is-active" : "pr-nav__link"}
+                          href={withBase(homePath(language))}>
                         <HomeIcon/>{nav.home ?? "Home"}
                     </Link>
 
@@ -103,7 +107,8 @@ export function Header() {
 
                 <div className="pr-tools">
                     {site.search && (
-                        <button className="pr-tool" type="button" onClick={() => setSearch(true)} title={theme.search ?? "Search"}>
+                        <button className="pr-tool" type="button" onClick={() => setSearch(true)}
+                                title={theme.search ?? "Search"}>
                             <SearchIcon/>
                             <span className="pr-tool__key">Ctrl K</span>
                         </button>
@@ -117,7 +122,8 @@ export function Header() {
                                 value={language}
                                 onChange={(event) => setLanguage(event.target.value)}
                             >
-                                {languages.map((entry) => <option value={entry.id} key={entry.id}>{entry.label}</option>)}
+                                {languages.map((entry) => <option value={entry.id}
+                                                                  key={entry.id}>{entry.label}</option>)}
                             </select>
                         </label>
                     )}
@@ -126,7 +132,8 @@ export function Header() {
                         {appearance === "dark" ? <SunIcon/> : <MoonIcon/>}
                     </button>
 
-                    <button className="pr-tool pr-burger" type="button" onClick={() => setMenu(!menu)} aria-label={theme.menu ?? "Menu"}>
+                    <button className="pr-tool pr-burger" type="button" onClick={() => setMenu(!menu)}
+                            aria-label={theme.menu ?? "Menu"}>
                         <MenuIcon/>
                     </button>
                 </div>

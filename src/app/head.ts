@@ -1,8 +1,8 @@
 /** The `<head>` of a page: the browser tab, the search result, and the card a link turns into. */
-import {copy, defaultLanguage, languages, site} from "./data";
 import type {DocPage, HomeContent} from "./data";
+import {copy, defaultLanguage, languages, site} from "./data";
 import {previewUrl} from "./preview";
-import {docPath, homePath, pagePath, translate, type Route} from "./router";
+import {docPath, homePath, type Route, translate} from "./router";
 
 export interface Head {
     title: string;
@@ -13,7 +13,7 @@ export interface Head {
     type: "website" | "article";
     language: string;
     locale: string;
-    alternates: {hreflang: string; href: string}[];
+    alternates: { hreflang: string; href: string }[];
     modified: string | null;
     jsonLd: unknown;
 }

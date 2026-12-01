@@ -13,13 +13,13 @@ interface HomeLabels {
     whatTitle?: string;
     whatText?: string;
     featuresTitle?: string;
-    features?: {name: string; text: string}[];
+    features?: { name: string; text: string }[];
     howTitle?: string;
     how?: string[];
     installTitle?: string;
     installWindows?: string;
     installLinux?: string;
-    platforms?: {name: string; note: string}[];
+    platforms?: { name: string; note: string }[];
     readme?: string;
     mainWindow?: string;
     mainWindowAlt?: string;
@@ -70,13 +70,15 @@ export function HomePage() {
 
     // A language may write its own landing page as `<language>/index.md`; without one the theme draws it.
     if (written) {
-        return <article className="pr-home pr-doc__body pr-home--written" dangerouslySetInnerHTML={{__html: written.html}}/>;
+        return <article className="pr-home pr-doc__body pr-home--written"
+                        dangerouslySetInnerHTML={{__html: written.html}}/>;
     }
 
     return (
         <div className="pr-home">
             <section className="pr-hero">
-                {site.icon && <img className="pr-hero__icon" src={`${site.base}${site.icon.replace(/^\.?\//, "")}`} alt=""/>}
+                {site.icon &&
+                    <img className="pr-hero__icon" src={`${site.base}${site.icon.replace(/^\.?\//, "")}`} alt=""/>}
                 <h1>{site.name}</h1>
                 <p className="pr-hero__tagline">{home.tagline ?? site.tagline}</p>
 
@@ -182,7 +184,8 @@ export function HomePage() {
                     {site.platforms.length > 0 && (
                         <div className="pr-platforms">
                             {site.platforms.map((entry) => (
-                                <a className="pr-platform" href={site.releases} key={entry.name} target="_blank" rel="noreferrer">
+                                <a className="pr-platform" href={site.releases} key={entry.name} target="_blank"
+                                   rel="noreferrer">
                                     <strong>{entry.name}</strong>
                                     <span>{entry.note}</span>
                                 </a>

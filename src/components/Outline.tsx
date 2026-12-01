@@ -34,8 +34,10 @@ export function Outline() {
             <p className="pr-outline__title">{theme.outline ?? "On this page"}</p>
             <ul>
                 {outline.map((heading) => (
-                    <li key={heading.id} className={heading.depth > 2 ? "pr-outline__item is-nested" : "pr-outline__item"}>
-                        <a className={active === heading.id ? "is-active" : undefined} href={`#${heading.id}`}>{heading.text}</a>
+                    <li key={heading.id}
+                        className={heading.depth > 2 ? "pr-outline__item is-nested" : "pr-outline__item"}>
+                        <a className={active === heading.id ? "is-active" : undefined}
+                           href={`#${heading.id}`}>{heading.text}</a>
                     </li>
                 ))}
             </ul>

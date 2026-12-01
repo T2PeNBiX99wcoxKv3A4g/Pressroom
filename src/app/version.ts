@@ -16,8 +16,14 @@ export function useVersion() {
             || `${repository.replace("https://github.com", "https://api.github.com/repos")}/releases/latest`;
         const controller = new AbortController();
 
-        fetch(endpoint, {cache: "no-store", headers: {Accept: "application/vnd.github+json"}, signal: controller.signal})
-            .then(async (response) => (response.ok ? ((await response.json()) as {tag_name?: string}).tag_name ?? "" : ""))
+        fetch(endpoint, {
+            cache: "no-store",
+            headers: {Accept: "application/vnd.github+json"},
+            signal: controller.signal
+        })
+            .then(async (response) => (response.ok ? ((await response.json()) as {
+                tag_name?: string
+            }).tag_name ?? "" : ""))
             .then((tag) => {
                 const value = tag.replace(/^v/, "").trim();
                 if (PATTERN.test(value)) setVersion(value);

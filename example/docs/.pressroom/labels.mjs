@@ -3,7 +3,7 @@
  * order, so adding a block is all it takes to add a language.
  */
 export const labels = {
-    "en-US":     {
+    "en-US": {
         language: "English",
         nav: {
             home: "Home",
@@ -45,7 +45,10 @@ export const labels = {
                 "Pressroom is a small static site generator for project documentation. It reads Markdown, writes one HTML file per page, and hydrates that page in the browser so moving between pages is instant.",
             featuresTitle: "What a page gets",
             features: [
-                {name: "Real URLs", text: "Every page has its own address, so search engines and link previews see it."},
+                {
+                    name: "Real URLs",
+                    text: "Every page has its own address, so search engines and link previews see it."
+                },
                 {name: "Prefetched pages", text: "A link is fetched on hover, so the next page is already here."},
                 {name: "Per-page previews", text: "A 1200×630 picture is drawn for every page, in every language."},
                 {name: "Languages in JavaScript", text: "Labels are plain .mjs files, with comments allowed."},
@@ -66,7 +69,7 @@ export const labels = {
         },
     },
 
-    "ja-JP":     {
+    "ja-JP": {
         language: "日本語",
         nav: {
             home: "ホーム",
@@ -108,7 +111,10 @@ export const labels = {
                 "Pressroom はプロジェクトのドキュメント向けの小さな静的サイトジェネレーターです。Markdown を読み、ページごとに 1 つの HTML を書き、ブラウザーで引き継ぐので、ページ移動が速いままです。",
             featuresTitle: "ページに付くもの",
             features: [
-                {name: "本物の URL", text: "ページごとに固有のアドレスがあるので、検索エンジンとリンクプレビューが見えます。"},
+                {
+                    name: "本物の URL",
+                    text: "ページごとに固有のアドレスがあるので、検索エンジンとリンクプレビューが見えます。"
+                },
                 {name: "先読み", text: "ホバーした時点で次のページを取得します。"},
                 {name: "ページごとのプレビュー", text: "各ページ・各言語の 1200×630 の画像を生成します。"},
                 {name: "JavaScript の言語ファイル", text: "文言は .mjs なので、コメントも書けます。"},
@@ -129,7 +135,7 @@ export const labels = {
         },
     },
 
-    "zh-Hans":     {
+    "zh-Hans": {
         language: "简体中文",
         nav: {
             home: "首页",
@@ -192,7 +198,7 @@ export const labels = {
         },
     },
 
-    "zh-Hant":     {
+    "zh-Hant": {
         language: "繁體中文",
         nav: {
             home: "首頁",

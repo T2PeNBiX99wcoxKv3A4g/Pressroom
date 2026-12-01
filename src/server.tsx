@@ -25,7 +25,7 @@ export interface Rendered {
  * Renders one address. A redirect is reported rather than rendered, because the build writes a small
  * page for it instead of a whole site.
  */
-export async function render(path: string): Promise<Rendered | {redirect: string}> {
+export async function render(path: string): Promise<Rendered | { redirect: string }> {
     const route = parsePath(path);
     if (route.kind === "redirect") return {redirect: route.to};
 
@@ -36,9 +36,10 @@ export async function render(path: string): Promise<Rendered | {redirect: string
         ? (await loadHome(route.language))?.default ?? null
         : null;
 
-    const collector: {current: Record<string, unknown>} = {current: {}};
+    const collector: { current: Record<string, unknown> } = {current: {}};
     const html = renderToString(
-        <SiteProvider initialPath={path} initialRoute={route} initialPage={page} initialHome={home} headCollector={collector}>
+        <SiteProvider initialPath={path} initialRoute={route} initialPage={page} initialHome={home}
+                      headCollector={collector}>
             <SiteShell/>
         </SiteProvider>,
     );

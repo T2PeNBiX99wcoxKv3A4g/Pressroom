@@ -32,7 +32,8 @@ export function Pager() {
 
             <div className="pr-pager__links">
                 {previous ? (
-                    <Link className="pr-pager__link pr-pager__link--previous" href={withBase(docPath(language, previous.slug))}>
+                    <Link className="pr-pager__link pr-pager__link--previous"
+                          href={withBase(docPath(language, previous.slug))}>
                         <span>{theme.previous ?? "Previous"}</span>
                         <strong><ArrowIcon direction="left"/>{previous.title}</strong>
                     </Link>

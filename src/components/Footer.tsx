@@ -12,7 +12,8 @@ export function Footer() {
 
             {site.credits && (
                 <p>
-                    <a href={site.credits.url} target="_blank" rel="noreferrer">{site.credits.text ?? site.credits.url}</a>
+                    <a href={site.credits.url} target="_blank"
+                       rel="noreferrer">{site.credits.text ?? site.credits.url}</a>
                 </p>
             )}
 

@@ -2,20 +2,9 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useState} from "react";
 
 import {applyHead, buildHead} from "./head";
-import {
-    base,
-    copy,
-    defaultLanguage,
-    docs,
-    languages,
-    loadHome,
-    loadPage,
-    site,
-    theme,
-    themeModule,
-} from "./data";
 import type {DocPage, HomeContent, Labels, SiteConfig, SiteTheme} from "./data";
-import {groupLabel, neighbours, parsePath, registerPageKeys, translate, withBase, type Route} from "./router";
+import {base, copy, defaultLanguage, docs, languages, loadHome, loadPage, site, theme, themeModule,} from "./data";
+import {groupLabel, neighbours, parsePath, registerPageKeys, type Route, translate, withBase} from "./router";
 
 registerPageKeys(Object.keys(themeModule.pages ?? {}));
 
@@ -54,7 +43,7 @@ export interface RouterApi {
     /** The hand-written landing page of the open language, if it has one. */
     home: HomeContent | null;
     pending: boolean;
-    navigate: (href: string, options?: {replace?: boolean}) => void;
+    navigate: (href: string, options?: { replace?: boolean }) => void;
     prefetch: (href: string) => void;
     setLanguage: (language: string) => void;
     /** The pages of every language, by language id. */
@@ -69,8 +58,11 @@ interface SiteValue extends RouterApi {
     labels: Labels;
     config: SiteConfig;
     tokens: SiteTheme;
-    neighbours: (slug: string) => {previous: {slug: string; title: string} | null; next: {slug: string; title: string} | null};
-    headCollector: {current: Record<string, unknown>};
+    neighbours: (slug: string) => {
+        previous: { slug: string; title: string } | null;
+        next: { slug: string; title: string } | null
+    };
+    headCollector: { current: Record<string, unknown> };
 }
 
 const SiteContext = createContext<SiteValue | null>(null);
@@ -86,7 +78,7 @@ export interface ProviderProps {
     initialPage?: DocPage | null;
     initialHome?: HomeContent | null;
     initialRoute?: Route;
-    headCollector?: {current: Record<string, unknown>};
+    headCollector?: { current: Record<string, unknown> };
     children: React.ReactNode;
 }
 
@@ -94,7 +86,14 @@ export interface ProviderProps {
  * Owns the open page. The server renders one of these per request; the browser keeps the same one
  * alive and swaps its contents, which is what makes a navigation feel like nothing reloaded.
  */
-export function SiteProvider({initialPath, initialPage, initialHome, initialRoute, headCollector, children}: ProviderProps) {
+export function SiteProvider({
+                                 initialPath,
+                                 initialPage,
+                                 initialHome,
+                                 initialRoute,
+                                 headCollector,
+                                 children
+                             }: ProviderProps) {
     const [route, setRoute] = useState<Route>(() => initialRoute ?? parsePath(initialPath));
     const [page, setPage] = useState<DocPage | null>(initialPage ?? null);
     const [home, setHome] = useState<HomeContent | null>(initialHome ?? null);
@@ -104,7 +103,7 @@ export function SiteProvider({initialPath, initialPage, initialHome, initialRout
     const language = languageOf(route);
     const labels = copy[language] ?? copy[defaultLanguage] ?? ({language} as Labels);
 
-    const navigate = useCallback((href: string, options?: {replace?: boolean}) => {
+    const navigate = useCallback((href: string, options?: { replace?: boolean }) => {
         if (typeof window === "undefined") return;
 
         const url = new URL(href, window.location.href);
@@ -241,7 +240,7 @@ export const useLabels = (key: string): Record<string, string> => {
 };
 
 /** Overrides this page's title, description or picture, for a custom page that is not Markdown. */
-export function useHead(head: {title?: string; description?: string; image?: string}) {
+export function useHead(head: { title?: string; description?: string; image?: string }) {
     const {headCollector, route, page} = useSiteValue();
     const signature = JSON.stringify(head);
 

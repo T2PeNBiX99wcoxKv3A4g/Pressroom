@@ -1,12 +1,12 @@
 /** Where a URL points, and how a site URL is built. Pure functions, shared by the browser and the build. */
-import {docs, extraPages, base, defaultLanguage, languages} from "./data";
+import {base, defaultLanguage, docs, extraPages, languages} from "./data";
 
 export type Route =
-    | {kind: "home"; language: string; path: string}
-    | {kind: "doc"; language: string; slug: string; path: string}
-    | {kind: "page"; language: string; key: string; path: string}
-    | {kind: "redirect"; to: string}
-    | {kind: "notfound"; language: string; path: string; requested: string};
+    | { kind: "home"; language: string; path: string }
+    | { kind: "doc"; language: string; slug: string; path: string }
+    | { kind: "page"; language: string; key: string; path: string }
+    | { kind: "redirect"; to: string }
+    | { kind: "notfound"; language: string; path: string; requested: string };
 
 /** A site URL: `withBase("/Foo/", "/en-US/docs/x/")` -> `/Foo/en-US/docs/x/`. */
 export function withBase(path: string, siteBase = base) {

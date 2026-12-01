@@ -11,7 +11,7 @@ export interface SiteTheme {
     sidebar: number;
     font: string;
     fontMono: string;
-    code: {dark: string; light: string};
+    code: { dark: string; light: string };
     dark: Record<string, string>;
     light: Record<string, string>;
 }
@@ -29,30 +29,30 @@ export interface SiteConfig {
     releases: string;
     latestRelease: string;
     /** The sidebar groups, as `config.mjs` writes them. */
-    groups?: {id: string; docs: string[]}[];
-    docs: {slug: string; group?: string; source?: string; remote?: string}[];
-    pages: {key: string; glyph?: string}[];
-    extraNav: {key: string; href: string; glyph?: string}[];
+    groups?: { id: string; docs: string[] }[];
+    docs: { slug: string; group?: string; source?: string; remote?: string }[];
+    pages: { key: string; glyph?: string }[];
+    extraNav: { key: string; href: string; glyph?: string }[];
     screenshots: {
         main?: string;
         popup?: string;
-        gallery?: {src: string; alt?: string}[];
+        gallery?: { src: string; alt?: string }[];
     };
-    platforms: {name: string; note: string}[];
-    socialLinks: {label: string; href: string; icon?: string}[];
+    platforms: { name: string; note: string }[];
+    socialLinks: { label: string; href: string; icon?: string }[];
     /** The install link of a script a project offers, shown beside Download on the home page. */
     scriptInstall?: string;
     /** Where the WebView2 runtime can be installed; the home page links to it when set. */
     webView2Url?: string;
     /** Markdown options: whether an external link opens in a new tab. */
-    markdown?: {externalLinks?: boolean};
+    markdown?: { externalLinks?: boolean };
     appearance: "dark" | "light" | "system";
     search: boolean;
     lastUpdated: boolean;
-    editLink: {pattern: string; text?: string} | null;
-    credits: {url: string; text?: string} | null;
+    editLink: { pattern: string; text?: string } | null;
+    credits: { url: string; text?: string } | null;
     head: unknown[];
-    og: {enabled: boolean; image?: string};
+    og: { enabled: boolean; image?: string };
     sitemap: boolean;
     theme: SiteTheme;
 }
@@ -67,7 +67,7 @@ export interface DocSummary {
     group: string;
     title: string;
     description: string;
-    outline: {id: string; text: string; depth: number}[];
+    outline: { id: string; text: string; depth: number }[];
     lastUpdated: string | null;
     fallback: boolean;
 }
@@ -93,16 +93,17 @@ export interface Labels {
     footer?: string;
     theme?: Record<string, unknown>;
     home?: Record<string, unknown>;
+
     [key: string]: unknown;
 }
 
 export interface ThemeModule {
     /** Extra routes: `/<language>/<key>/`, with a label in `copy.nav`. */
-    pages?: Record<string, React.ComponentType<{language: string}>>;
+    pages?: Record<string, React.ComponentType<{ language: string }>>;
     /** Stylesheets the site adds after the framework's own, as URLs (`public/` or a full URL). */
     css?: string[];
     /** Wraps the whole site, for a banner, analytics or a provider of the project's own. */
-    Layout?: React.ComponentType<{children: React.ReactNode}>;
+    Layout?: React.ComponentType<{ children: React.ReactNode }>;
     /** Runs once in the browser after the first page is on screen; the place for anything else. */
     enhance?: (context: {
         site: SiteConfig;
@@ -124,9 +125,9 @@ export const defaultLanguage: string = generated.defaultLanguage;
 export const groups: string[] = generated.groups;
 export const base: string = generated.base;
 export const docs: Record<string, DocSummary[]> = generated.docs;
-export const extraPages: {key: string; glyph?: string}[] = generated.extraPages;
-export const loadPage: (language: string, slug: string) => Promise<{default: DocPage} | null> = generated.loadPage;
-export const loadHome: (language: string) => Promise<{default: HomeContent} | null> = generated.loadHome;
+export const extraPages: { key: string; glyph?: string }[] = generated.extraPages;
+export const loadPage: (language: string, slug: string) => Promise<{ default: DocPage } | null> = generated.loadPage;
+export const loadHome: (language: string) => Promise<{ default: HomeContent } | null> = generated.loadHome;
 export const themeModule: ThemeModule = (themeConfig ?? {}) as ThemeModule;
 
 

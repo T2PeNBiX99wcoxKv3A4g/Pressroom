@@ -96,7 +96,8 @@ export function SiteShell() {
                 <Header/>
                 <main className="pr-main" id="content" data-pending={pending ? "true" : undefined}>
                     {/* A new key remounts the page, which is what lets it fade in. */}
-                    <div className="pr-enter" key={route.kind === "redirect" || route.kind === "notfound" ? "not-found" : route.path}>
+                    <div className="pr-enter"
+                         key={route.kind === "redirect" || route.kind === "notfound" ? "not-found" : route.path}>
                         <Page/>
                     </div>
                 </main>
@@ -107,7 +108,7 @@ export function SiteShell() {
 }
 
 /** The whole site for one address; the server renders one, and the browser hydrates it. */
-export function SiteApp({path, page, home}: {path: string; page?: DocPage | null; home?: HomeContent | null}) {
+export function SiteApp({path, page, home}: { path: string; page?: DocPage | null; home?: HomeContent | null }) {
     return (
         <SiteProvider initialPath={path} initialPage={page} initialHome={home}>
             <SiteShell/>
