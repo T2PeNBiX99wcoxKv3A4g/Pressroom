@@ -61,7 +61,7 @@ export const labels = {
                 "Run pressroom build and publish the dist folder.",
             ],
             installTitle: "Running it",
-            installWindows: "Install Node.js 20 or newer, then run npm install in the site folder.",
+            installWindows: "Install [Node.js 20 or newer](https://nodejs.org/), then run npm install in the site folder.",
             installLinux: "Install Node.js 20 or newer from your package manager, then run npm install in the site folder.",
             readme: "The README explains the rest.",
             noteTitle: "This is the demo",

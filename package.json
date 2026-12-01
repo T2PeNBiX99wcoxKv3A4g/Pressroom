@@ -32,13 +32,18 @@
     "./plugin": "./plugin/index.mjs",
     "./cli": "./cli/index.mjs",
     "./theme.scss": "./src/theme.scss",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./collect": {
+      "types": "./util/collect.d.mts",
+      "default": "./util/collect.mjs"
+    }
   },
   "files": [
     "cli",
     "config",
     "plugin",
     "src",
+    "util",
     "README.md",
     "LICENSE"
   ],
@@ -69,4 +74,3 @@
     "typescript": "^7"
   }
 }
-

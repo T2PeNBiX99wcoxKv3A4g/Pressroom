@@ -80,6 +80,14 @@ export const labels = {
 The keys of `labels` are the languages, in the order the picker shows them; the first one is the
 default and the fallback for a page a translation has not reached yet.
 
+A label may carry a link written the Markdown way, and the home page draws it as one:
+
+```js
+home: {
+    installWindows: "Windows 10 needs the runtime first, from [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).",
+},
+```
+
 ```json
 {
   "scripts": {
@@ -149,10 +157,9 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `screenshots` | `{}` | `{main, popup, gallery: [{src, alt}]}` for the home page |
 | `platforms` | `[]` | `{name, note}` cards in the install panel |
 | `socialLinks` | `[]` | `{label, href}` in the footer |
-| `scriptInstall` | — | Extra home-page action |
-| `webView2Url` | — | Turns `{link}` in the install sentence into that address |
+| `scriptInstall` | — | An extra home-page action: an address, or the key of one of your pages |
+| `data` | `{}` | Anything a custom page needs; the config computes it, `useSiteData` reads it |
 | `credits` | `null` | `{url, text}` in the footer; `creditsUrl` alone works too, with the sentence in the labels |
-| `scripts` | `null` | `{directory, extension, comment, scheme, branch, folder}`; adds `/<language>/scripts/` |
 | `head` | `[]` | Extra tags, as `["meta", {name, content}]` |
 | `markdown` | `{externalLinks: true}` | Whether an external link opens in a new tab |
 
@@ -241,6 +248,56 @@ theme/Downloads.tsx  a component used by `pages`
 theme/custom.css      overrides, and classes for the HTML written in a page
 (theme/custom.scss works the same)
 ```
+
+## A page of your own
+
+A page is a route (`/<language>/<key>/`) plus a component, and it may carry any data the config computed:
+
+```js
+// config.mjs
+import {collectFiles} from "@t2penbix99wcoxkv3a4g/pressroom/collect";
+
+export default defineSite(() => ({
+    pages: [{key: "scripts"}],
+    data: {
+        scripts: collectFiles({
+            directory: "files",
+            repository: "https://github.com/me/app",
+            branch: "main",
+            folder: "files",
+            scheme: "app://install?url=",
+        }),
+    },
+}));
+```
+
+```tsx
+// theme/Scripts.tsx
+import {useSiteData} from "@t2penbix99wcoxkv3a4g/pressroom/client";
+
+interface Entry {
+    name: string;
+    description: string;
+    source: string;
+    install: string;
+}
+
+export default function Scripts() {
+    const files = useSiteData<Entry[]>("scripts") ?? [];
+
+    return <ul>{files.map((file) => <li key={file.name}><a href={file.install}>{file.name}</a></li>)}</ul>;
+}
+```
+
+```js
+// theme/index.mjs
+import Scripts from "./Scripts.tsx";
+
+export default {pages: {scripts: Scripts}};
+```
+
+`data` is plain JSON: the config runs in Node, so it can read files itself or with `collectFiles`, and
+the browser receives the result. Nothing about `scripts` — or any other page — lives in the framework.
 
 ## Client API
 
@@ -342,7 +399,8 @@ The old package rendered one `index.html` and routed with `#/docs/Page`; `main.t
 | `home.platforms` in the labels | still accepted, or move them to `platforms` in the config |
 | `creditsUrl` + `creditsBefore/Link/After` | still accepted |
 | `site.icons.tsx` (`SiteIcons`) | `docs/.pressroom/theme/icons.tsx` exported as `icons` |
-| `extraNav` + `scripts` page | a `scripts` section in the config; the route and the page are built in |
+| `extraNav` + a page of its own | `pages: [{key}]` + a component in `theme/index.mjs` |
+| `scripts` page (scanned files) | `data.scripts = collectFiles({…})` + your own page; see below |
 | `npm run generate` | nothing; the CLI builds the pages |
 | `og.svg` + `generate-og.mjs` | previews drawn per page |
 

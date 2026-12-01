@@ -185,9 +185,8 @@ export function defineSite(site = {}) {
             remote: sources[slug]?.remote,
         })));
 
-    // A `scripts` section adds the install page on its own; a project never lists it twice.
+    // A project may hand the pages any data it computed; the framework only carries it to the browser.
     const pages = [...(site.pages ?? [])];
-    if (site.scripts && !pages.some((page) => page.key === "scripts")) pages.push({key: "scripts"});
 
     return {
         name: "Pressroom",
@@ -204,7 +203,7 @@ export function defineSite(site = {}) {
         docs,
         groups,
         pages,
-        scripts: site.scripts ?? null,
+        data: site.data ?? {},
         extraNav: site.extraNav ?? [],
         screenshots: site.screenshots ?? {},
         platforms: site.platforms ?? [],

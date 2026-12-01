@@ -76,7 +76,6 @@ An image belongs in `public/`, and is written as a site path:
 ![The window](/icon.svg)
 
 ## Your own HTML
-
 Raw HTML passes through untouched, and the classes it uses are styled by a stylesheet in `theme/` (under `.pressroom/`):
 
 ```markdown

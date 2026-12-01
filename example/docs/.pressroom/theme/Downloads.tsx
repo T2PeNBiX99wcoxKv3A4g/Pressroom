@@ -1,16 +1,20 @@
-/** A page that is a component, not Markdown: the demo of `theme.mjs`. */
+/** A page that is a component, not Markdown: the demo of `theme/index.mjs` and `data`. */
 import React from "react";
-import {useCopy, useSite} from "@t2penbix99wcoxkv3a4g/pressroom/client";
+import {useCopy, useSite, useSiteData} from "@t2penbix99wcoxkv3a4g/pressroom/client";
+
+interface Entry {
+    name: string;
+    command: string;
+    href: string;
+}
 
 export default function Downloads() {
     const site = useSite();
     const copy = useCopy();
     const page = (copy.downloads ?? {}) as Record<string, string>;
 
-    const entries = [
-        {name: "npm", command: "npm install @t2penbix99wcoxkv3a4g/pressroom"},
-        {name: "Git", command: `git clone ${site.repository}.git`},
-    ];
+    // Whatever `config.mjs` put under `data.downloads` arrives here as it was written.
+    const entries = useSiteData<Entry[]>("downloads") ?? [];
 
     return (
         <>
@@ -19,7 +23,9 @@ export default function Downloads() {
                 {entries.map((entry) => (
                     <article className="pr-card" key={entry.name}>
                         <h3>{entry.name}</h3>
-                        <p><code>{entry.command}</code></p>
+                        <p>
+                            <a href={entry.href}><code>{entry.command}</code></a>
+                        </p>
                     </article>
                 ))}
             </div>

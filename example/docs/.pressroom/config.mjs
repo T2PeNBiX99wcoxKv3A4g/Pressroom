@@ -25,6 +25,23 @@ export default defineSite(({pages}) => ({
     editLink: {pattern: "https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/edit/main/example/docs/:path"},
     pages: [{key: "downloads"}],
     theme: {preset: "midnight"},
+
+    // Anything a page needs that is not text. The config computes it, the page reads it back with
+    // `useSiteData("downloads")`; nothing about this shape belongs to the framework.
+    data: {
+        downloads: [
+            {
+                name: "npm",
+                command: "npm install @t2penbix99wcoxkv3a4g/pressroom",
+                href: "https://www.npmjs.com/package/@t2penbix99wcoxkv3a4g/pressroom",
+            },
+            {
+                name: "Git",
+                command: "git clone https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom.git",
+                href: "https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom",
+            },
+        ],
+    },
     platforms: [
         {name: "Node.js 20 or newer", note: "Needed to build the site."},
         {name: "Any static host", note: "GitHub Pages, Netlify, an object store."},

@@ -42,19 +42,10 @@ export interface SiteConfig {
     socialLinks: { label: string; href: string; icon?: string }[];
     /** The install link of a script a project offers, shown beside Download on the home page. */
     scriptInstall?: string;
-    /** The folder of installable files that `/<language>/scripts/` lists. */
-    scripts?: {
-        directory?: string;
-        extension?: string;
-        comment?: string;
-        scheme?: string;
-        branch?: string;
-        folder?: string;
-    } | null;
-    /** Where the WebView2 runtime can be installed; the home page links to it when set. */
-    webView2Url?: string;
     /** Markdown options: whether an external link opens in a new tab. */
     markdown?: { externalLinks?: boolean };
+    /** Anything a page needs that is not text: the config computes it, the browser reads it. */
+    data: Record<string, unknown>;
     appearance: "dark" | "light" | "system";
     search: boolean;
     lastUpdated: boolean;
@@ -133,8 +124,8 @@ export interface ThemeModule {
     onRouteChange?: (path: string) => void;
 }
 
-/** One installable script a project offers, as `/<language>/scripts/` lists it. */
-export interface ScriptEntry {
+/** One installable file a project offers, as its own page lists it. */
+export interface CollectedFile {
     name: string;
     description: string;
     source: string;
@@ -150,7 +141,7 @@ export const groups: string[] = generated.groups;
 export const base: string = generated.base;
 export const docs: Record<string, DocSummary[]> = generated.docs;
 export const extraPages: { key: string; glyph?: string }[] = generated.extraPages;
-export const scripts: ScriptEntry[] = generated.scripts ?? [];
+export const data: Record<string, unknown> = generated.data ?? {};
 export const loadPage: (language: string, slug: string) => Promise<{ default: DocPage } | null> = generated.loadPage;
 export const loadHome: (language: string) => Promise<{ default: HomeContent } | null> = generated.loadHome;
 export const themeModule: ThemeModule = (themeConfig ?? {}) as ThemeModule;

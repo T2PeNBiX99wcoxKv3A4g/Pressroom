@@ -89,7 +89,7 @@ export const groups = ${serialise(ctx.groups)};
 export const base = ${JSON.stringify(ctx.site.base)};
 export const docs = ${serialise(meta)};
 export const extraPages = ${serialise(ctx.site.pages)};
-export const scripts = ${serialise(ctx.scripts ?? [])};
+export const data = ${serialise(ctx.site.data ?? {})};
 export const previews = ${JSON.stringify(true)};
 
 const loaders = {

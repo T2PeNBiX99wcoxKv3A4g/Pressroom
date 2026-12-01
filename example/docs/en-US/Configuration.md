@@ -24,6 +24,7 @@ it with Node before Vite does anything, and anything that can be computed can be
 | `defaultLanguage` | The language the site opens in, and the fallback for pages. |
 | `groups` | The sidebar: `{id, docs: [slug, …]}`, in order. |
 | `pages` | Extra routes a project registers in `theme/index.mjs`. |
+| `data` | Anything a page needs that is not text; the config computes it, the page reads it. |
 | `search` | Builds the search index (default `true`). |
 | `lastUpdated` | Reads the commit date of every page with git. |
 | `editLink` | `{pattern, text}`; `:path` becomes the page's file. |

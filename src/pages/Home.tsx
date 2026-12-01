@@ -41,18 +41,15 @@ function detectPlatform(): Platform {
     return "other";
 }
 
-/** Fills `{link}` in a sentence with the WebView2 address, without translating the URL. */
-function withLink(text: string, url: string | undefined, label: string) {
-    if (!url) return text.replace("{link}", label);
-    const [before, ...rest] = text.split("{link}");
+/** A label may carry a link written as `[text](https://…)`; everything else stays text. */
+function withLinks(text: string) {
+    return text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, index) => {
+        const match = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
 
-    return (
-        <>
-            {before}
-            <a href={url} target="_blank" rel="noreferrer">{label}</a>
-            {rest.join("{link}")}
-        </>
-    );
+        return match
+            ? <a href={match[2]} key={index} target="_blank" rel="noreferrer">{match[1]}</a>
+            : <React.Fragment key={index}>{part}</React.Fragment>;
+    });
 }
 
 export function HomePage() {
@@ -205,7 +202,7 @@ export function HomePage() {
                     <h2>{home.installTitle}</h2>
 
                     {home.installWindows && (platform === "windows" || platform === "other") && (
-                        <p>{withLink(home.installWindows, site.webView2Url ?? undefined, "Microsoft Edge WebView2")}</p>
+                        <p>{withLinks(home.installWindows)}</p>
                     )}
                     {home.installLinux && (platform === "linux" || platform === "other") && (
                         <p>{home.installLinux}</p>

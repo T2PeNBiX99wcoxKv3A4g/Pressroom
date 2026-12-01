@@ -233,6 +233,12 @@ export const useDocs = () => {
 };
 export const useDoc = () => useSiteValue().page;
 export const useHome = () => useSiteValue().home;
+
+/** A value the config computed and put under `data`, for a page of the project's own. */
+export function useSiteData<T = unknown>(key: string): T | null {
+    const {config} = useSiteValue();
+    return (config.data?.[key] as T | undefined) ?? null;
+}
 export const useOutline = () => useSiteValue().page?.outline ?? [];
 export const useLabels = (key: string): Record<string, string> => {
     const labels = useCopy();
