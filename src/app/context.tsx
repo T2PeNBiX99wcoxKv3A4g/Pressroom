@@ -197,6 +197,14 @@ export function SiteProvider({
         themeModule.onRouteChange?.(route.kind === "redirect" || route.kind === "notfound" ? "/" : route.path);
     }, [collector, home, page, route]);
 
+    // A click in the text leaves a caret behind, and a page change would carry it into the page that
+    // replaced it. The selection goes with the address, so nothing blinks in the new page's shell.
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+
+        window.getSelection()?.removeAllRanges();
+    }, [route]);
+
     const value = useMemo<SiteValue>(() => ({
         route,
         page,
