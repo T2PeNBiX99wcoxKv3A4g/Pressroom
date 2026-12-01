@@ -152,6 +152,7 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `search` | `true` | Builds the search index |
 | `lastUpdated` | `false` | Reads each page's commit date with git |
 | `editLink` | `null` | `{pattern, text}`; `:path` becomes the page's file |
+| `feedback` | `false` | `true` adds a "found a mistake? open an issue" link; `{url, label}` points it elsewhere |
 | `og` | `{enabled: true}` | `{enabled, image?, template?}` |
 | `theme` | midnight | `{preset, accent, radius, width, sidebar, dark, light, code}` |
 | `appearance` | `"dark"` | `"dark"`, `"light"` or `"system"` |

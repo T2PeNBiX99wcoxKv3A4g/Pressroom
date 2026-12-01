@@ -28,6 +28,7 @@ it with Node before Vite does anything, and anything that can be computed can be
 | `search` | Builds the search index (default `true`). |
 | `lastUpdated` | Reads the commit date of every page with git. |
 | `editLink` | `{pattern, text}`; `:path` becomes the page's file. |
+| `feedback` | `true`, `false`, or `{url, label}`: the "found a mistake" link under a page. |
 | `og` | `{enabled, image?, template?}` for the preview pictures. |
 | `theme` | `{preset, accent, radius, dark, light, code}`. |
 

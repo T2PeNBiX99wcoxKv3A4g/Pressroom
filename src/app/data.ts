@@ -50,6 +50,8 @@ export interface SiteConfig {
     search: boolean;
     lastUpdated: boolean;
     editLink: { pattern: string; text?: string } | null;
+    /** A "found a mistake" link under a page; `false` leaves it out. */
+    feedback: boolean | { url?: string; label?: string };
     credits: { url: string; text?: string } | null;
     head: unknown[];
     og: { enabled: boolean; image?: string };

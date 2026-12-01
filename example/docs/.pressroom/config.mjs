@@ -23,6 +23,8 @@ export default defineSite(({pages}) => ({
     appearance: "dark",
     search: true,
     editLink: {pattern: "https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/edit/main/example/docs/:path"},
+    // Set this to `false` to leave the "found a mistake" link out.
+    feedback: true,
     pages: [{key: "downloads"}],
     theme: {preset: "midnight"},
 
@@ -54,3 +56,5 @@ export default defineSite(({pages}) => ({
         {id: "guide", docs: pages["en-US"].filter((slug) => !start.includes(slug))},
     ],
 }));
+
+

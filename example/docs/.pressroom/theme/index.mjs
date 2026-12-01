@@ -7,16 +7,10 @@
  * - every `.css` file under `theme/` is bundled after the framework's own sheet.
  */
 import Downloads from "./Downloads.tsx";
-import Feedback from "./Feedback.tsx";
 
 export default {
     pages: {
         downloads: Downloads,
-    },
-
-    slots: {
-        // The place the framework leaves at the end of every article.
-        docEnd: Feedback,
     },
 
     /** Anything the framework does not cover: a widget, analytics, a DOM tweak. */

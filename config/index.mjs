@@ -227,6 +227,7 @@ export function defineSite(site = {}) {
         search: site.search ?? true,
         lastUpdated: site.lastUpdated ?? false,
         editLink: site.editLink ?? null,
+        feedback: site.feedback ?? false,
         // The older sites name a credit by URL and write the sentence in the labels; both shapes work.
         credits: site.credits ?? (site.creditsUrl ? {url: site.creditsUrl} : null),
         creditsUrl: site.creditsUrl ?? null,

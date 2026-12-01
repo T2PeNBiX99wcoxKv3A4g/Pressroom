@@ -33,6 +33,7 @@ function serialise(value) {
 function pageModule(page) {
     return `export default ${serialise({
         slug: page.slug,
+        section: page.section,
         group: page.group,
         title: page.title,
         description: page.description,

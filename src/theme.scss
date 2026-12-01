@@ -1342,36 +1342,6 @@ h4 {
   margin-top: 22px;
 }
 
-.pr-aside--feedback {
-  position: relative;
-  padding-right: 40px;
-}
-
-.pr-aside--feedback p {
-  margin: 0;
-}
-
-.pr-aside__close {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--pr-text-muted);
-  font: inherit;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--pr-text);
-    background: color-mix(in srgb, var(--pr-accent) 12%, transparent);
-  }
-}
-
 /* ---------- pager and footer ---------- */
 
 .pr-pager {
