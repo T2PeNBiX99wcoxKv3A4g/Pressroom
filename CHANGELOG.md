@@ -1,0 +1,64 @@
+# Changelog
+
+## [0.1.0] - 2026-12-01
+
+### ⛰️  Features
+
+- The footer carries a message and a copyright - ([87310c8](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/87310c8147b8b3c059bf6b67341cbc1a0c799b8d))
+- Every heading carries an anchor, and the anchor eases in - ([f687f44](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/f687f448264a038094d785aeabd4987f92e0baeb))
+- Draw the language menu instead of the system select - ([e2c8161](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/e2c8161e67e5f467931ab177e966e535ad0d6af3))
+- Documentation trees, a following outline bar, and richer code blocks - ([fc0bc2d](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/fc0bc2d831c5eaa247844ad94aa871378254082f))
+- Every piece of the shell can be replaced - ([601fb94](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/601fb9470d6db32386c5f8bfe8a392ab8e61a011))
+- The phone menu carries the language and the switch, and the outline floats - ([842355c](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/842355cfa04f95680303ac7e5f0e7a11ee7a7103))
+- Give the phone a bar with three controls and a drawer - ([0fba295](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/0fba295351199474c93ae4db8196ac98349b19a0))
+- Carry the desktop sites over without rewriting them - ([aca16af](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/aca16af63311cf1525232785b52a67bd9f7201c1))
+- A language may write its own landing page as index.md - ([e9ea9e3](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/e9ea9e3d7ee9f8927b0df942e17e7320320d781f))
+- Full-width bar, and a place for a site's own CSS and JS - ([34af975](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/34af9757d896c30a4c342bc6d872de09a63c7589))
+- Use the screen width, make search find sections, and add motion - ([5475b07](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/5475b074c12a11d6ac0aa9464331727bf867da79))
+- Initial Pressroom, an HTML-first React documentation site generator - ([aaa4d16](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/aaa4d161f331319ba980c665673722534052ff8f))
+
+### 🐛 Bug Fixes
+
+- A folded group no longer flashes open before it folds - ([b4a1e8b](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/b4a1e8b63d652d4335708e1ec6e688c5371b3bf3))
+- A folded sidebar group stays folded - ([f6cf695](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/f6cf69564f881964e38f3af34b06db5762823ee6))
+- Put the previous/next buttons back under the article - ([fcff628](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/fcff628538b113124691f9c42bc68edbaffb892a))
+- The issue hint is a setting, and previous/next is back - ([8b12cc5](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/8b12cc573d3d8e29ea3f15048492bc17f9e56c6d))
+
+### 🚜 Refactor
+
+- Keep the framework out of a project's pages - ([b39aaab](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/b39aaab115c1d7b10db4121be2c4d32feeedf933))
+- Write the stylesheet in Sass - ([68f8275](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/68f8275fe87f5a9377bff907722709ab7b9336f7))
+- One source for the generated colour variables - ([38603c7](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/38603c7eb4c16fd2f95114451662f4fb38e3b728))
+- Fold the site into docs/.pressroom - ([a5bade1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/a5bade16028e9d859713d48697c1a2aecce2c09f))
+
+### 📚 Documentation
+
+- Give the README a centred mark, title and badges - ([6d99a0c](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/6d99a0c2a7b8d805a3ed95c05e6feeaea5e6b36b))
+- Let the release workflow write the changelog - ([ce6e8d6](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/ce6e8d6326780f8533c68762b9708ecaab519be5))
+- Keep the changelog to its entries - ([c0d5882](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/c0d5882a26698c4cb5cc385b571cfb35d38c268d))
+- Give the demo's home page its glyphs - ([6422027](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/6422027e3f3be8ad019ac182d1cadc894b589b59))
+- Fill the demo site out - ([a3c9bfb](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/a3c9bfb8c2882eca2f6d362d0c1bc6a07270298c))
+- Drop the demo address from the README - ([fc4dd39](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/fc4dd39be8826db47b9eee207a669309c624ee83))
+
+### 🎨 Styling
+
+- The pager buttons lift, and the arrow points the way they go - ([829af62](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/829af62cc7e65e10312028980b3ea7ac1e6e348a))
+- The search dialog eases in and out - ([837e8f1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/837e8f1627c37f46776064c1006f678b0670c8b1))
+- An inline link grows its underline on hover - ([019d81f](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/019d81fdf74087a1341429fb9268694063b5ec72))
+- Format components and stylesheet - ([be97c70](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/be97c702b3248b97fa25052aef3cc8202c24e9e6))
+
+### ⚙️ Miscellaneous Tasks
+
+- Let the release chain write packages - ([244e0d0](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/244e0d0ee579e2f23965ad0ac3564601f0deb24b))
+- Rewrite the release workflow - ([d2b0898](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/d2b0898e6b0ccfb2b8f59ffa744339a8892c432a))
+- Publish through the shared npm_publish workflow - ([411a769](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/411a769cdae8da3fad4c597085b26ab2d2f0f5b9))
+- Release the package through the shared workflows - ([87664ac](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/87664ac12f7e50b3d7471c0e87e5e0d3bb1a2a6d))
+- Keep the sources at LF - ([4c5ea59](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/4c5ea5926f63a1f76440383666145683e5affec7))
+
+## New Contributors ❤️
+
+* @opencode-agent[bot] made their first contribution
+* @T2PeNBiX99wcoxKv3A4g made their first contribution
+* @dependabot[bot] made their first contribution in [#5](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/pull/5)
+
+<!-- generated by git-cliff -->
