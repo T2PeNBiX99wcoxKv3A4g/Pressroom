@@ -6,10 +6,14 @@ export function Footer() {
     const site = useSite();
     const copy = useCopy();
     const text = copy as unknown as Record<string, string | undefined>;
+    const footer = copy.footer;
+    const message = typeof footer === "string" ? footer : footer?.message;
+    const copyright = typeof footer === "object" ? footer?.copyright : undefined;
 
     return (
         <footer className="pr-footer">
-            {copy.footer && <p>{copy.footer}</p>}
+            {message && <p>{message}</p>}
+            {copyright && <p className="pr-footer__copyright">{copyright}</p>}
 
             {site.credits && (
                 <p>

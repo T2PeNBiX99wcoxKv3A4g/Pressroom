@@ -15,7 +15,7 @@ export const labels = {
             start: "Getting started",
             guide: "Guide",
         },
-        footer: "Released under the MIT License.",
+        footer: {message: "Released under the MIT License.", copyright: "Copyright © 2026-present yukiyosanako / ゆきよさなこ"},
         theme: {
             outline: "On this page",
         returnToTop: "Return to top",
@@ -82,7 +82,7 @@ export const labels = {
             start: "はじめに",
             guide: "ガイド",
         },
-        footer: "MIT ライセンスで公開しています。",
+        footer: {message: "MIT ライセンスで公開しています。", copyright: "Copyright © 2026-present yukiyosanako / ゆきよさなこ"},
         theme: {
             outline: "このページ",
         returnToTop: "トップへ戻る",
@@ -149,7 +149,7 @@ export const labels = {
             start: "开始使用",
             guide: "指南",
         },
-        footer: "以 MIT 授权发布。",
+        footer: {message: "以 MIT 授权发布。", copyright: "Copyright © 2026-present yukiyosanako / ゆきよさなこ"},
         theme: {
             outline: "本页内容",
         returnToTop: "返回顶部",
@@ -213,7 +213,7 @@ export const labels = {
             start: "開始使用",
             guide: "指南",
         },
-        footer: "以 MIT 授權發布。",
+        footer: {message: "以 MIT 授權發布。", copyright: "Copyright © 2026-present yukiyosanako / ゆきよさなこ"},
         theme: {
             outline: "本頁內容",
         returnToTop: "回到頂部",
