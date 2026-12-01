@@ -6,6 +6,7 @@ import {join, resolve} from "node:path";
 
 import {loadSite, searchIndex} from "./site.mjs";
 import {faviconAssets} from "./favicon.mjs";
+import {themeStyle} from "../config/style.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const frameworkRoot = resolve(here, "..");
@@ -236,7 +237,8 @@ export function pressroom(options = {}) {
                 if (path.includes(".") && !path.endsWith("/")) return next();
 
                 try {
-                    const html = await server.transformIndexHtml(url, devShell(clientEntry));
+                    const site = (await ctx()).site;
+                    const html = await server.transformIndexHtml(url, devShell(clientEntry, themeStyle(site.theme)));
                     response.statusCode = 200;
                     response.setHeader("content-type", "text/html; charset=utf-8");
                     response.end(html);
@@ -273,7 +275,7 @@ export function pressroom(options = {}) {
 }
 
 /** `/@fs/` keeps the client entry outside the site folder reachable by the dev server. */
-export function devShell(entry = clientEntry) {
+export function devShell(entry = clientEntry, style = "") {
     const source = `/@fs/${entry.replace(/\\/g, "/")}`;
 
     return `<!doctype html>
@@ -282,6 +284,7 @@ export function devShell(entry = clientEntry) {
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Pressroom</title>
+    <style id="pressroom-theme">${style}</style>
     <script type="module" src="${source}"></script>
 </head>
 <body>

@@ -8,6 +8,7 @@ import {createServer, build as viteBuild} from "vite";
 import react from "@vitejs/plugin-react";
 
 import {pressroom} from "../plugin/index.mjs";
+import {themeStyle} from "../config/style.mjs";
 import {writeFavicons} from "../plugin/favicon.mjs";
 import {copyPreview, previewPath, renderPreview} from "../plugin/og.mjs";
 import {docsOf, loadSite, routesOf} from "../plugin/site.mjs";
@@ -78,7 +79,7 @@ export async function build({root, outDir}) {
         if (first) writePage(target, `/${id}/docs/`, redirectPage(site, `${site.base}${id}/docs/${first.slug}/`, id));
     }
 
-    writeFileSync(join(target, "404.html"), missingPage({site, style: themeStyleOf(context), assets}), "utf8");
+    writeFileSync(join(target, "404.html"), missingPage({site, style: themeStyle(site.theme), assets}), "utf8");
 
     // 4. Preview images, one per page.
     const cacheDir = join(root, ".pressroom", ".cache", "og");
@@ -172,29 +173,6 @@ function missingPage({site, style, assets}) {
 </body>
 </html>
 `;
-}
-
-const names = {
-    background: "bg",
-    card: "card",
-    topBar: "topbar",
-    textPrimary: "text",
-    textSecondary: "text-soft",
-    textMuted: "text-muted",
-    body: "body",
-    border: "border",
-    borderHover: "border-strong",
-};
-
-function themeStyleOf(context) {
-    const {dark, light, accent, accentStrong, radius, width, sidebar, font, fontMono} = context.site.theme;
-    const variables = (tokens) => Object.entries(tokens)
-        .map(([key, value]) => `--pr-${names[key] ?? key}: ${value};`)
-        .join("");
-
-    return `:root{color-scheme:dark;--pr-accent:${accent};--pr-accent-strong:${accentStrong};--pr-radius:${radius}px;` +
-        `--pr-width:${width}px;--pr-sidebar:${sidebar}px;--pr-font:${font};--pr-font-mono:${fontMono};${variables(dark)}}` +
-        `[data-theme="light"]{${variables(light)}}`;
 }
 
 /** The entry's script and stylesheet, read from the manifest Vite wrote. */
