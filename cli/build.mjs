@@ -123,7 +123,7 @@ function document({head, style, html, language, appearance, assets}) {
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <style id="pressroom-theme">${style}</style>
-    <script>${themeInit}</script>
+    <script>${themeInit(appearance)}</script>
     ${head}
     ${assets}
 </head>
@@ -135,9 +135,12 @@ function document({head, style, html, language, appearance, assets}) {
 }
 
 /** Runs before the first paint so a reader who chose light never sees a dark flash. */
-const themeInit = `try{var t=localStorage.getItem("pressroom.appearance");` +
-    `if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}` +
-    `document.documentElement.dataset.theme=t}catch(e){}`;
+function themeInit(setting) {
+    return `try{var t=localStorage.getItem("pressroom.appearance");` +
+        `if(t!=="light"&&t!=="dark"){t=${JSON.stringify(setting)}}` +
+        `if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}` +
+        `document.documentElement.dataset.theme=t}catch(e){}`;
+}
 
 function writePage(target, path, html) {
     const file = join(target, path, "index.html");
@@ -233,7 +236,7 @@ function missingPage({site, style, assets}) {
     <meta name="robots" content="noindex"/>
     <title>404 — ${site.name}</title>
     <style id="pressroom-theme">${style}</style>
-    <script>${themeInit}</script>
+    <script>${themeInit(site.appearance)}</script>
     ${assets}
 </head>
 <body>

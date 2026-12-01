@@ -9,14 +9,15 @@ import {Link} from "./Link";
 import {SearchDialog as BuiltInSearch} from "./Search";
 
 
-/** Remembered choice wins; otherwise the browser's preference, then the site's own default. */
-function initialTheme(fallback: string) {
-    if (typeof window === "undefined") return fallback;
+/** The remembered choice wins, then the site's own setting, then what the system asks for. */
+function resolveAppearance(setting: string) {
+    if (typeof window === "undefined") return setting === "light" ? "light" : "dark";
 
     const stored = window.localStorage.getItem("pressroom.appearance");
     if (stored === "light" || stored === "dark") return stored;
+    if (setting === "light" || setting === "dark") return setting;
 
-    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : fallback;
+    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
 export function Header() {
@@ -44,7 +45,24 @@ export function Header() {
         }, 150);
     };
     const [search, setSearch] = useState(false);
-    const [appearance, setAppearance] = useState(() => initialTheme(site.appearance === "light" ? "light" : "dark"));
+    const [appearance, setAppearance] = useState(() => resolveAppearance(site.appearance));
+
+    // The page is built with one theme; the reader's own wins as soon as the browser can say which.
+    useEffect(() => {
+        document.documentElement.dataset.theme = appearance;
+    }, [appearance]);
+
+    // A site set to "system" follows the system while the reader has not chosen a side.
+    useEffect(() => {
+        if (site.appearance !== "system") return;
+        if (window.localStorage.getItem("pressroom.appearance")) return;
+
+        const media = window.matchMedia("(prefers-color-scheme: light)");
+        const follow = () => setAppearance(media.matches ? "light" : "dark");
+
+        media.addEventListener("change", follow);
+        return () => media.removeEventListener("change", follow);
+    }, [site.appearance]);
 
     const nav = (copy.nav ?? {}) as Record<string, string>;
     const theme = (copy.theme ?? {}) as Record<string, string>;
@@ -79,7 +97,9 @@ export function Header() {
         if (!langOpen) return;
 
         const onDown = (event: MouseEvent) => {
-            if (!(event.target as Element).closest(".pr-lang")) setLangOpen(false);
+            // The phone's language row is not inside `.pr-lang`, and a mousedown on the row would
+            // otherwise close the list before the click on a language ever lands.
+            if (!(event.target as Element).closest(".pr-lang, .pr-nav__row")) setLangOpen(false);
         };
 
         document.addEventListener("mousedown", onDown);

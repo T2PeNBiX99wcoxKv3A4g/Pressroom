@@ -223,7 +223,8 @@ export function defineSite(site = {}) {
         screenshots: site.screenshots ?? {},
         platforms: site.platforms ?? [],
         socialLinks: site.socialLinks ?? [],
-        appearance: site.appearance ?? "dark",
+        // "system" follows the reader's own light or dark setting until they pick one.
+        appearance: site.appearance ?? "system",
         search: site.search ?? true,
         lastUpdated: site.lastUpdated ?? false,
         // The three links under a page: where the file is edited, and where a mistake is reported.

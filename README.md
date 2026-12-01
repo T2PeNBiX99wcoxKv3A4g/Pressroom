@@ -182,7 +182,7 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `feedback` | on | `true` adds a "found a mistake? open an issue" link; `{url, label}` points it elsewhere; `false` leaves it out |
 | `og` | `{enabled: true}` | `{enabled, image?, template?}` |
 | `theme` | midnight | `{preset, accent, radius, width, sidebar, dark, light, code}` |
-| `appearance` | `"dark"` | `"dark"`, `"light"` or `"system"` |
+| `appearance` | `"system"` | `"system"` follows the reader's own light or dark setting; `"dark"` or `"light"` fixes it |
 | `screenshots` | `{}` | `{main, popup, gallery: [{src, alt}]}` for the home page |
 | `platforms` | `[]` | `{name, note}` cards in the install panel |
 | `socialLinks` | `[]` | `{label, href}` in the footer |
