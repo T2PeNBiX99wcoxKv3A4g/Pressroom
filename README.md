@@ -1,4 +1,19 @@
-# Pressroom
+<div align="center">
+  <img src="icon.svg" alt="" width="120">
+  <h1>Pressroom</h1>
+  <p><strong>Documentation that arrives as HTML.</strong></p>
+  <p>
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/Pressroom/">Website</a> ·
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/Pressroom/en-US/docs/Overview/">Documentation</a> ·
+    <a href="https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/pkgs/npm/pressroom">Package</a>
+  </p>
+  <p>
+    <img alt="" src="https://img.shields.io/github/license/T2PeNBiX99wcoxKv3A4g/Pressroom">
+    <img alt="" src="https://img.shields.io/badge/node-%E2%89%A5%2020-informational">
+    <img alt="" src="https://img.shields.io/badge/react-19-informational">
+    <img alt="" src="https://img.shields.io/badge/markdown-built%20as%20HTML-success">
+  </p>
+</div>
 
 A static site generator and documentation theme for React: **real HTML per page**, prefetched
 navigation, labels in JavaScript, and a preview picture drawn for every page.

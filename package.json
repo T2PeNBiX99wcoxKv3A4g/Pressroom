@@ -45,7 +45,8 @@
     "src",
     "util",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "icon.svg"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
