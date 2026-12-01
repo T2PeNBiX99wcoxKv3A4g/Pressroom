@@ -40,6 +40,18 @@ $narrow: 940px; // below this the bar and the sidebar fold
   box-sizing: border-box;
 }
 
+/* The shell is navigation, not prose: nothing in it takes a text selection, and a browser in
+   caret-browsing mode has no text here to put its caret in. */
+.pr-header,
+.pr-sidebar,
+.pr-outline,
+.pr-local-nav,
+.pr-pager__meta {
+  -webkit-user-select: none;
+  user-select: none;
+  caret-color: transparent;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
