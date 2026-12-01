@@ -3,14 +3,28 @@ import React, {useEffect, useState} from "react";
 import {useCopy, useDoc, useLanguage, useOutline} from "../app/context";
 import {themeModule} from "../app/data";
 import {ChevronDownIcon, MenuIcon} from "../components/icons";
-import {Outline as BuiltInOutline, OutlineList} from "../components/Outline";
+import {type Heading, Outline as BuiltInOutline, OutlineList} from "../components/Outline";
 import {Pager as BuiltInPager} from "../components/Pager";
 import {Sidebar as BuiltInSidebar} from "../components/Sidebar";
+import {headingText, slugify} from "../../shared/heading.mjs";
+
+/** The text of a heading, escaped; the renderer escapes its own, a label is written by hand. */
+function escapeText(value: string) {
+    return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+/** The first heading says the page's name, and keeps the anchor it carried. */
+function retitle(html: string, title: string) {
+    return html.replace(/<h1([^>]*)>([\s\S]*?)<\/h1>/, (whole, attributes: string, inner: string) => {
+        const anchor = /<a class="pr-anchor"[\s\S]*?<\/a>/.exec(inner)?.[0] ?? "";
+        return `<h1${attributes}>${escapeText(title)}${anchor}</h1>`;
+    });
+}
 
 export function DocPage() {
     const page = useDoc();
     const copy = useCopy();
-    const outline = useOutline();
+    const builtOutline = useOutline();
     const {language} = useLanguage();
     const slots = themeModule.slots ?? {};
     const Sidebar = slots.sidebar ?? BuiltInSidebar;
@@ -18,6 +32,8 @@ export function DocPage() {
     const Pager = slots.pager ?? BuiltInPager;
     const theme = (copy.theme ?? {}) as Record<string, string>;
     const [body, setBody] = useState(page?.html ?? "");
+    const [liveOutline, setLiveOutline] = useState<Heading[] | null>(null);
+    const outline = liveOutline ?? builtOutline;
     const [tree, setTree] = useState(false);
     const [contents, setContents] = useState(false);
 
@@ -38,12 +54,15 @@ export function DocPage() {
     // The body is the HTML the build rendered. A page that comes from a file the repository owns is
     // read again here, and the newest copy is rendered with the Markdown parser the browser loads
     // only for such a page — so a changelog written after the last build still reads as a page.
+    // Its headings get the same ids the build would give them, and the outline follows them.
     useEffect(() => {
         setBody(page?.html ?? "");
+        setLiveOutline(null);
 
         const remote = page?.remote;
         if (!remote) return;
 
+        const title = page.title;
         const controller = new AbortController();
 
         const refresh = async () => {
@@ -53,8 +72,34 @@ export function DocPage() {
             const source = (await response.text()).trim();
             if (!source) return;
 
-            const {marked} = await import("marked");
-            setBody(String(marked.parse(source, {gfm: true, async: false})));
+            const {Marked} = await import("marked");
+            const headings: Heading[] = [];
+            const used = new Map<string, number>();
+            const parser = new Marked({gfm: true, async: false});
+
+            parser.use({
+                renderer: {
+                    heading(token) {
+                        const text = headingText(token.text);
+
+                        let id = slugify(text);
+                        const seen = used.get(id) ?? 0;
+                        used.set(id, seen + 1);
+                        if (seen > 0) id = `${id}-${seen + 1}`;
+
+                        if (token.depth > 1 && token.depth <= 3) headings.push({id, text, depth: token.depth});
+
+                        const inner = this.parser.parseInline(token.tokens);
+                        return `<h${token.depth} id="${id}">${inner}` +
+                            `<a class="pr-anchor" href="#${id}" aria-hidden="true">#</a></h${token.depth}>`;
+                    },
+                },
+            });
+
+            // The page keeps the name the site gave it, which for a renamed page is the label and
+            // not the heading the file happens to start with.
+            setBody(retitle(String(parser.parse(source, {async: false})), title));
+            setLiveOutline(headings);
         };
 
         refresh().catch(() => {
@@ -112,7 +157,7 @@ export function DocPage() {
                             >
                                 {theme.returnToTop ?? "Return to top"}
                             </button>
-                            <OutlineList onPick={() => setContents(false)}/>
+                            <OutlineList headings={outline} onPick={() => setContents(false)}/>
                         </div>
                     </>
                 )}
@@ -141,7 +186,7 @@ export function DocPage() {
                 {slots.docEnd && <slots.docEnd language={language} slug={page.slug}/>}
             </article>
 
-            <Outline/>
+            <Outline headings={outline}/>
         </div>
     );
 }

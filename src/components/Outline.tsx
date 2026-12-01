@@ -2,9 +2,17 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useCopy, useOutline} from "../app/context";
 
+/** One heading of the outline. */
+export interface Heading {
+    id: string;
+    text: string;
+    depth: number;
+}
+
 /** The headings themselves, shared by the desktop column and the phone's panel. */
-export function OutlineList({onPick}: {onPick?: () => void}) {
-    const outline = useOutline();
+export function OutlineList({onPick, headings}: {onPick?: () => void; headings?: Heading[]}) {
+    const built = useOutline();
+    const outline = headings ?? built;
     const [active, setActive] = useState("");
     const [mark, setMark] = useState({top: 0, height: 0, shown: false});
     const list = useRef<HTMLUListElement>(null);
@@ -75,8 +83,9 @@ export function OutlineList({onPick}: {onPick?: () => void}) {
     );
 }
 
-export function Outline() {
-    const outline = useOutline();
+export function Outline({headings}: {headings?: Heading[]}) {
+    const built = useOutline();
+    const outline = headings ?? built;
     const copy = useCopy();
     const theme = (copy.theme ?? {}) as Record<string, string>;
 
@@ -85,7 +94,7 @@ export function Outline() {
     return (
         <aside className="pr-outline">
             <p className="pr-outline__title">{theme.outline ?? "On this page"}</p>
-            <OutlineList/>
+            <OutlineList headings={outline}/>
         </aside>
     );
 }

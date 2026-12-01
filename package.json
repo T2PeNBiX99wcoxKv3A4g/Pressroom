@@ -42,6 +42,7 @@
     "cli",
     "config",
     "plugin",
+    "shared",
     "src",
     "util",
     "README.md",

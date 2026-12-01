@@ -107,6 +107,15 @@ home: {
 },
 ```
 
+A page whose file the project does not write — a changelog from `sources` — is renamed per language by
+`titles`, which the sidebar, the tab and the page's own heading then say:
+
+```js
+"ja-JP": {
+    titles: {Changelog: "変更履歴"},
+},
+```
+
 ```json
 {
   "scripts": {

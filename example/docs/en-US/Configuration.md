@@ -82,6 +82,15 @@ sources: {
 not copied into the site. `remote` is read in the browser: the built body paints at once, the newest
 text replaces it when the request is answered, and a failed request leaves the built copy on screen.
 
+The page keeps the file's first heading as its name. A language that wants its own name gives it in
+`labels.titles`, by slug; the sidebar, the tab and the heading then all say it:
+
+```js
+"ja-JP": {
+    titles: {Changelog: "変更履歴"},
+},
+```
+
 ## Colours
 
 ```js

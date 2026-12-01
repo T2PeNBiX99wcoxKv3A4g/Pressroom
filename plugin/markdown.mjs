@@ -4,6 +4,10 @@
 import {Marked} from "marked";
 import {createHighlighter} from "shiki";
 
+import {headingText, slugify} from "../shared/heading.mjs";
+
+export {slugify};
+
 /** Shiki is expensive to start, so one highlighter serves every page and loads languages on demand. */
 let highlighterPromise = null;
 
@@ -14,18 +18,6 @@ function highlighter() {
     });
 
     return highlighterPromise;
-}
-
-/** A heading id that survives CJK, spaces and punctuation, and stays unique inside its page. */
-export function slugify(text) {
-    return String(text)
-        .replace(/<[^>]+>/g, "")
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^\p{L}\p{N}\-_]/gu, "")
-        .replace(/-+/g, "-")
-        .replace(/^-|-$/g, "") || "section";
 }
 
 /** `---` frontmatter, read without pulling a YAML parser in for the few keys a page may set. */
@@ -126,7 +118,7 @@ export function createRenderer({resolve, code = {}, externalLinks = true}) {
         renderer: {
             heading(token) {
                 const inner = this.parser.parseInline(token.tokens);
-                const text = token.text.replace(/[*_`~[\]]/g, "").trim();
+                const text = headingText(token.text);
 
                 let id = slugify(text);
                 const seen = used.get(id) ?? 0;
@@ -269,7 +261,7 @@ export function sectionsOf(markdown) {
         const heading = fence ? null : /^(#{2,3})\s+(.+)$/.exec(line);
         if (heading) {
             if (current) sections.push(current);
-            current = {title: heading[2].replace(/[*_`~[\]]/g, "").trim(), lines: []};
+            current = {title: headingText(heading[2]), lines: []};
             continue;
         }
 

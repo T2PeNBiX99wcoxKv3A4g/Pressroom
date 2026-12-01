@@ -96,6 +96,8 @@ export interface Labels {
     language: string;
     nav?: Record<string, string>;
     docs?: Record<string, string>;
+    /** Page names that differ from the file's own H1, by slug. */
+    titles?: Record<string, string>;
     footer?: string | {message?: string; copyright?: string};
     theme?: Record<string, unknown>;
     home?: Record<string, unknown>;

@@ -86,6 +86,23 @@ function joinRepositoryPath(prefix, path) {
     return parts.join("/");
 }
 
+/** Text from the labels, escaped the way the renderer escapes a heading. */
+function escapeText(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+}
+
+/** A page the labels rename: its first heading says the new name, and keeps its anchor. */
+function retitle(html, title) {
+    return html.replace(/<h1([^>]*)>([\s\S]*?)<\/h1>/, (whole, attributes, inner) => {
+        const anchor = /<a class="pr-anchor"[\s\S]*?<\/a>/.exec(inner)?.[0] ?? "";
+        return `<h1${attributes}>${escapeText(title)}${anchor}</h1>`;
+    });
+}
+
 /** When the file was last committed, for the "last updated" line. Missing git is not an error. */
 function gitDate(root, file) {
     try {
@@ -239,15 +256,19 @@ export async function loadSite(path = process.cwd()) {
             const path = relative(root, file).split(sep).join("/");
             const fromSource = source !== null && file === source;
 
+            // `labels.<language>.titles` renames a page: the sidebar, the tab and the heading it
+            // starts with all say the same, which is what a file the project does not write needs.
+            const renamed = labels[language]?.titles?.[page.slug];
+
             compiled[language].push({
                 slug: page.slug,
                 section: page.section ?? "docs",
                 group: page.group ?? "docs",
-                title: result.title,
+                title: renamed ?? result.title,
                 description: result.description,
                 headings: result.headings,
                 outline: result.outline,
-                html: result.html,
+                html: renamed ? retitle(result.html, renamed) : result.html,
                 text: result.text,
                 sections: result.sections,
                 file,
