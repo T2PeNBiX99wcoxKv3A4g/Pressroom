@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.6](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.5..v0.2.6) - 2026-12-02
+
+### 🐛 Bug Fixes
+
+- *(sitemap)* Emit the plain protocol shape without the hreflang alternates - ([aa73c89](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/aa73c89ad1453cf5a6563cb6c878f8047138b5a4))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([b252933](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/b25293343deb9a6b904c4d1e7ec17bc1ff1dcf11))
+
+
 ## [0.2.5](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.4..v0.2.5) - 2026-12-01
 
 ### 🐛 Bug Fixes
