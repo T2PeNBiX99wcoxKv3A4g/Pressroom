@@ -269,23 +269,32 @@ function assetTags(target, base) {
     return tags.join("\n    ");
 }
 
+/**
+ * The sitemap, in the plain shape the sitemaps.org protocol describes: `<loc>`, `<lastmod>` when the
+ * page has one, and the two optional hints the sample uses.
+ *
+ * No `<xhtml:link rel="alternate" hreflang="…">` entries. They are Google's sitemap extension, and
+ * they are valid XML, but a browser's XML viewer stops pretty-printing any document that contains an
+ * element in the XHTML namespace, so the file opens as a wall of URLs instead of a tree. Every page
+ * already carries the same annotations in its `<head>`, and Google says using both methods at once
+ * brings nothing, so the sitemap stays plain and readable.
+ */
 function sitemap(context, routes) {
-    const {site, languages} = context;
+    const {site} = context;
     // `site.url` already ends with the deployment path; a route is appended to it unchanged.
     const origin = site.url.replace(/\/+$/, "");
     const address = (path) => `${origin}${path.startsWith("/") ? path : `/${path}`}`;
-    const alternate = (route, language) => route.kind === "doc"
-        ? `/${language}/${route.section}/${route.slug}/`
-        : route.kind === "page" ? `/${language}/${route.key}/` : `/${language}/`;
 
     const entries = routes.map((route) => {
         const page = route.kind === "doc" ? docsOf(context, route.language).find((entry) => entry.slug === route.slug) : null;
-        const links = languages
-            .map((entry) => `<xhtml:link rel="alternate" hreflang="${entry.id}" href="${address(alternate(route, entry.id))}"/>`)
-            .join("");
+        const lines = [`      <loc>${address(route.path)}</loc>`];
 
-        return `  <url>\n    <loc>${address(route.path)}</loc>\n${page?.lastUpdated ? `    <lastmod>${page.lastUpdated}</lastmod>\n` : ""}${links}\n  </url>`;
+        if (page?.lastUpdated) lines.push(`      <lastmod>${page.lastUpdated}</lastmod>`);
+
+        lines.push("      <changefreq>monthly</changefreq>", "      <priority>0.8</priority>");
+
+        return `   <url>\n${lines.join("\n")}\n   </url>`;
     });
 
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;
 }
