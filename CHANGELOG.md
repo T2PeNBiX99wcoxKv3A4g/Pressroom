@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.7](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.6..v0.2.7) - 2026-12-02
+
+### 🐛 Bug Fixes
+
+- *(sitemap)* Keep the hreflang alternates, like VitePress writes them - ([0c4bdf3](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/0c4bdf3a1f1a88935b5236ca77edef78c8c195eb))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([f124014](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/f1240144767133bd45658695b6cddb55efb59821))
+
+
 ## [0.2.6](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.5..v0.2.6) - 2026-12-02
 
 ### 🐛 Bug Fixes
