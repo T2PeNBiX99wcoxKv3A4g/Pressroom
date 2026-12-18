@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.8](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.7..v0.2.8) - 2026-12-18
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([3553725](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/3553725e554932fa802391c67805e26fd8735664))
+
+### Build
+
+- *(deps)* Bump the npm group across 1 directory with 5 updates ([#7](https://github.com//issues/7)) - ([6c5e8ff](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/6c5e8ffdd53751f0c74141807df4ac8344302e69))
+
+
 ## [0.2.7](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.6..v0.2.7) - 2026-12-02
 
 ### 🐛 Bug Fixes
