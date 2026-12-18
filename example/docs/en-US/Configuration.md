@@ -19,8 +19,9 @@ it with Node before Vite does anything, and anything that can be computed can be
 | `icon` | `./icon.svg` from `public/`, used in the bar and in preview pictures. |
 | `favicon` | The tab icon; defaults to `icon`, and the build writes the three files. |
 | `repository` | The GitHub link in the bar. |
+| `version` | The version shown in the bar as soon as the page opens; a newer release replaces it when the browser can read it. A failed or rate-limited check leaves this value on screen. |
 | `releases` | Where Download points; defaults to the latest release. |
-| `latestRelease` | A different API endpoint for the version badge. |
+| `latestRelease` | A different API endpoint for the live version check. |
 | `defaultLanguage` | The language the site opens in, and the fallback for pages. |
 | `groups` | The sidebar: `{id, docs: [slug, …]}`, in order. |
 | `pages` | Extra routes a project registers in `theme/index.mjs`. |

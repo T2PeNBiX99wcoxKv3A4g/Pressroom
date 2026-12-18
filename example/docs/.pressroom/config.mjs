@@ -7,9 +7,13 @@
  *
  * The language list comes from `labels.mjs`; the first block is the default language.
  */
+import {readFileSync} from "node:fs";
 import {defineSite} from "@t2penbix99wcoxkv3a4g/pressroom";
 
 const start = ["Overview", "Getting-Started"];
+
+// The release workflow writes the published version here before Pages builds the site.
+const version = readFileSync(new URL("../../../.version", import.meta.url), "utf8").trim();
 
 export default defineSite(({pages}) => ({
     name: "Pressroom",
@@ -19,6 +23,7 @@ export default defineSite(({pages}) => ({
     url: "https://t2penbix99wcoxkv3a4g.github.io/Pressroom/",
     icon: "./icon.svg",
     repository: "https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom",
+    version,
     defaultLanguage: "en-US",
     appearance: "dark",
     search: true,

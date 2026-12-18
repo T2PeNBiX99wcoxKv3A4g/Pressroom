@@ -27,6 +27,8 @@ export interface SiteConfig {
     favicon?: string;
     repository: string;
     releases: string;
+    /** The version the build shows until the browser answers with a newer release. */
+    version: string;
     latestRelease: string;
     /** The sidebar groups, as `config.mjs` writes them. */
     groups?: { id: string; docs: string[] }[];

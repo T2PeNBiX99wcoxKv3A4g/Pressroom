@@ -170,7 +170,8 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `base` | from `url` | Overrides the base (`/MyApp/`) |
 | `icon` | `""` | `./icon.svg` from `public/`; used in the bar, the tab and preview pictures |
 | `favicon` | `icon` | The tab icon; the build writes an SVG, a 32px PNG and a 180px touch icon |
-| `repository` | `""` | The GitHub link, and where the version badge reads |
+| `repository` | `""` | The GitHub link, and where the version badge reads live releases |
+| `version` | `""` | The version the build puts in the badge at once; it stays if the live check fails or is rate limited |
 | `releases` | `<repository>/releases/latest` | Where Download points |
 | `defaultLanguage` | first `labels` key | The language the site opens in, and the fallback for pages |
 | `groups` | `[]` | The sidebar: `{id, docs: [slug, …]}`; a group's text comes from `labels.docs` |

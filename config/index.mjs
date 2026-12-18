@@ -212,6 +212,7 @@ export function defineSite(site = {}) {
         favicon: site.favicon ?? "",
         repository: site.repository ?? "",
         releases: site.releases ?? (site.repository ? `${site.repository.replace(/\/$/, "")}/releases/latest` : ""),
+        version: site.version?.replace(/^v/, "").trim() ?? "",
         latestRelease: site.latestRelease ?? "",
         docs,
         groups,
