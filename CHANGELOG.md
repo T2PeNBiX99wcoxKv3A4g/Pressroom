@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.9](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.8..v0.2.9) - 2026-12-18
+
+### 🐛 Bug Fixes
+
+- *(version)* Show the build's version before the live release check - ([6b8ead4](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/6b8ead4d577fb1962456ac4e4e7861eb5a39bc8a))
+
+### ⚙️ Miscellaneous Tasks
+
+- Add Dependabot auto-merge workflow - ([d2c252c](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/d2c252c812eca645d624fbabeb36a1ec04d6d998))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([16a4aa1](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/16a4aa1bcfb998ec7e562fc5382393caa40957d3))
+
+
 ## [0.2.8](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.7..v0.2.8) - 2026-12-18
 
 ### Action
