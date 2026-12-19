@@ -16,6 +16,39 @@ export interface SiteTheme {
     light: Record<string, string>;
 }
 
+/** One button in the landing page's hero action row. */
+export interface HomeAction {
+    /** Stable id used to look up the label (`labels.<language>.home[key]`) and icon (`icons.actions[key]`). */
+    key?: string;
+    /** Literal label; takes precedence over the labels block. */
+    label?: string;
+    /** Internal route or external address; internal paths get the site base prepended. */
+    href?: string;
+    /** A site page key, linked as `/<language>/<key>/`; `href` wins when both are given. */
+    page?: string;
+    /**
+     * Built-in glyph name (`download`, `book`, `code`, `github`, ...) or a key in `icons.actions`.
+     * `null` hides the mark; leaving it out uses the icon registered for the action's `key`.
+     */
+    icon?: string | null;
+    /** `"primary"` paints the filled brand button; the default is the quiet outline button. */
+    variant?: "primary" | "default";
+    /** `"_blank"` opens a new tab; external addresses default to it. */
+    target?: "_blank" | "_self";
+    /** Leaves the action out of the row; handy for dropping a built-in entry. */
+    hidden?: boolean;
+}
+
+/** A configured home action after links, labels and glyphs have been resolved. */
+export interface ResolvedHomeAction {
+    key: string;
+    label: string;
+    href: string;
+    target?: "_blank" | "_self";
+    variant: "primary" | "default";
+    icon: React.ComponentType<{ size?: number }> | null;
+}
+
 export interface SiteConfig {
     name: string;
     tagline: string;
@@ -44,6 +77,12 @@ export interface SiteConfig {
     socialLinks: { label: string; href: string; icon?: string }[];
     /** The install link of a script a project offers, shown beside Download on the home page. */
     scriptInstall?: string;
+    /**
+     * The landing page's hero buttons in order. When omitted, the four built-in actions are shown:
+     * download, documentation, installScript and repository. An entry that repeats a built-in key
+     * inherits its link, label and glyph; any field can be overridden, and new keys add new buttons.
+     */
+    homeActions?: HomeAction[];
     /** Markdown options: whether an external link opens in a new tab. */
     markdown?: { externalLinks?: boolean };
     /** Anything a page needs that is not text: the config computes it, the browser reads it. */
@@ -117,15 +156,10 @@ export interface ThemeModule {
         features?: React.ComponentType<{ size?: number }>[];
         platforms?: React.ComponentType<{ size?: number }>[];
         /**
-         * Named hero-action glyphs. `null` hides the mark; a missing entry keeps the built-in one
-         * (the install-script action starts without a mark).
+         * Named hero-action glyphs, keyed by an action's `key` or `icon`. `null` hides the mark; a
+         * missing entry keeps the built-in one (the install-script action starts without a mark).
          */
-        actions?: {
-            download?: React.ComponentType<{ size?: number }> | null;
-            documentation?: React.ComponentType<{ size?: number }> | null;
-            installScript?: React.ComponentType<{ size?: number }> | null;
-            repository?: React.ComponentType<{ size?: number }> | null;
-        };
+        actions?: Record<string, React.ComponentType<{ size?: number }> | null>;
         /**
          * Named header glyphs: `home`, `docs`, `github`, and the key of any page or extra-nav entry.
          * `null` leaves the mark out; a missing entry keeps the built-in one.
@@ -150,6 +184,9 @@ export interface ThemeModule {
         /** Around the page, inside `<main>`. */
         pageStart?: React.ComponentType<{ language: string }>;
         pageEnd?: React.ComponentType<{ language: string }>;
+        /** On the landing page, around the built-in content and after a written `index.md` too. */
+        homeStart?: React.ComponentType<{ language: string }>;
+        homeEnd?: React.ComponentType<{ language: string }>;
         /** Inside a documentation article, around the rendered Markdown. */
         docStart?: React.ComponentType<{ language: string; slug: string }>;
         docEnd?: React.ComponentType<{ language: string; slug: string }>;

@@ -188,6 +188,7 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `platforms` | `[]` | `{name, note}` cards in the install panel |
 | `socialLinks` | `[]` | `{label, href}` in the footer |
 | `scriptInstall` | — | An extra home-page action: an address, or the key of one of your pages; its glyph can be overridden with `icons.actions.installScript` in `theme/index.mjs` |
+| `homeActions` | four built-ins | Ordered hero buttons; each is `{key?, label?, href?, page?, icon?, variant?, target?, hidden?}`, see "The landing page" below |
 | `data` | `{}` | Anything a custom page needs; the config computes it, `useSiteData` reads it |
 | `credits` | `null` | `{url, text}` in the footer; `creditsUrl` alone works too, with the sentence in the labels |
 | `head` | `[]` | Extra tags, as `["meta", {name, content}]` |
@@ -220,6 +221,45 @@ docs/en-US/index.md
 It is rendered like any other page — `./Page.md` links resolve, raw HTML passes through — and it is
 not listed in the sidebar. A language without one keeps the generated page, so translating the landing
 is optional and never falls back to another language's prose.
+
+### Hero actions
+
+Without configuration the generated landing page shows the four built-in actions (`download`,
+`documentation`, `installScript` from `scriptInstall`, and `repository` from `repository`). Set
+`homeActions` to replace that row with any buttons, in any order:
+
+```js
+// config.mjs
+homeActions: [
+    {key: "download"},
+    {key: "installScript", label: "Install a script", icon: "code"},
+    {key: "documentation", hidden: true},
+    {key: "scripts", label: "Browse scripts", page: "scripts", icon: "script"},
+    {label: "API", href: "/en-US/api/", icon: "book"},
+    {label: "Discussions", href: "https://github.com/me/app/discussions", variant: "primary"},
+],
+```
+
+- A built-in `key` (`download`, `documentation`, `installScript`, `repository`) inherits that
+  action's link, label and glyph; any field on the entry overrides it, and `hidden` drops the entry.
+  Any other `key` adds a new button.
+- `key` also reads `labels.<language>.home[key]` when the entry has no literal `label`, so a site
+  can translate custom buttons too.
+- `href` is a link (`/`-relative paths get the site base prepended; `https:`, `//`, `mailto:` and
+  `#` stay as written). `page` links a registered page at `/<language>/<page>/`.
+- `icon` is a built-in glyph name (`home`, `book`, `docs`, `code`, `script`, `download`, `github`,
+  `search`, `globe`, `sun`, `moon`, `menu`, `close`, `arrow`, `external`, `copy`, `check`,
+  `chevronDown`) or a key in `theme/icons`'s `icons.actions` map. `icon: null` hides the mark.
+  A glyph registered as `icons.actions[key]` in `theme/index.mjs` wins when the entry omits `icon`.
+  The built-in `installScript` action has no glyph unless one is registered or `icon` is set.
+- `variant` is `"primary"` for the filled button and `"default"` for the outline button. External
+  links open in a new tab unless `target: "_self"` says otherwise.
+
+A custom `theme.home` can compose the built-in landing instead of replacing it: `HomePage` draws the
+whole default landing, `HomeActions` draws just the configured action row, and `useHomeActions()`
+returns the resolved actions (`{key, label, href, target, variant, icon}`) for a custom hero. The
+`homeStart` and `homeEnd` slots add a block above or below the landing page, including a written
+`index.md`, without replacing it.
 
 ## Pages and Markdown
 
@@ -285,7 +325,8 @@ import {MyInstallGlyph} from "./MyInstallGlyph";
 export const icons = {
     features: [/* ... */],
     platforms: [/* ... */],
-    // download, documentation, installScript, repository; the install-script action starts with none.
+    // Keyed by an action key or an icon name; any name a homeActions entry uses works here.
+    // The built-in install-script action starts without a glyph.
     actions: {installScript: MyInstallGlyph},
     // home, docs, github, and the key of any page or extraNav entry.
     nav: {scripts: MyScriptGlyph},
@@ -398,6 +439,8 @@ export default {
         notFound: MyMissing,
         pageStart: Above,        // inside <main>, before the page
         pageEnd: Below,
+        homeStart: HomeBanner,   // on the landing page, before its content
+        homeEnd: HomeFooterAd,   // and after it, including a written index.md
         docStart: Intro,         // inside the article, before the Markdown
         docEnd: Feedback,        // and after it
     },
@@ -420,7 +463,9 @@ export function MyHeader() {
 | `Sidebar`, `Outline`, `Pager` | The docs tree, the headings, the previous/next links |
 | `SearchDialog` | The search dialog |
 | `Link` | Internal navigation with prefetch |
-| `HomePage`, `DocPage` | The two page templates, for a project building its own |
+| `HomePage`, `HomeActions`, `DocPage` | The page templates and the configured hero action row |
+| `useHomeActions()` | Resolved hero actions (`{key, label, href, target, variant, icon}`) |
+| `glyphs`, `HomeIcon`, `BookIcon`, ... | Built-in inline glyphs, also usable from custom pages |
 
 Between `slots`, `pages`, `home`, `icons`, `Layout`, `enhance` and a stylesheet in `theme/`, nothing in
 the rendered page is fixed by the framework.
@@ -445,8 +490,11 @@ import {
 | `useTokens()` | The colour tokens of the active appearance |
 | `useHead()` | Overrides this page's title, description or picture |
 | `Link` | Internal navigation with prefetch |
+| `useHomeActions()` | The landing page's resolved hero actions |
+| `useSiteData(key)` / `useLabels(key)` | `config.data[key]` / a block of the open language's labels |
 | `withBase()` / `docPath()` / `homePath()` / `pagePath()` | Site URLs |
-| `Header`, `Sidebar`, `Outline`, `Pager`, `Footer`, `SearchDialog` | The shell's pieces, for a custom layout |
+| `glyphs` | Built-in glyph components by name; each icon is exported by name too |
+| `Header`, `Sidebar`, `Outline`, `Pager`, `Footer`, `SearchDialog`, `HomePage`, `HomeActions`, `DocPage` | The shell and page pieces, for a custom layout |
 
 ## Preview images
 

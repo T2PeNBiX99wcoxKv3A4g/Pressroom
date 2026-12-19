@@ -2,8 +2,8 @@
 import React, {useEffect, useState} from "react";
 import {useCopy, useHome, useLanguage, useRouter, useSite} from "../app/context";
 import {docPath, pagePath, withBase} from "../app/router";
-import {themeModule} from "../app/data";
-import {BookIcon, DownloadIcon, GitHubIcon} from "../components/icons";
+import {type HomeAction, type ResolvedHomeAction, themeModule} from "../app/data";
+import {glyphs, type GlyphProps} from "../components/icons";
 import {Link} from "../components/Link";
 
 interface HomeLabels {
@@ -52,30 +52,32 @@ function withLinks(text: string) {
     });
 }
 
-export function HomePage() {
+const defaultActionKeys = ["download", "documentation", "installScript", "repository"] as const;
+
+const defaultLabels: Record<string, string> = {
+    download: "Download",
+    documentation: "Documentation",
+    repository: "GitHub",
+};
+
+function isExternalHref(href: string) {
+    return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href);
+}
+
+function resolveHref(href: string) {
+    return /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href) ? href : withBase(href);
+}
+
+/** The landing page's hero actions, resolved from `homeActions`, `scriptInstall`, labels and theme glyphs. */
+export function useHomeActions(): ResolvedHomeAction[] {
     const site = useSite();
     const copy = useCopy();
     const {language} = useLanguage();
     const {docs} = useRouter();
-    const written = useHome();
     const home = (copy.home ?? {}) as HomeLabels;
-    const gallery = site.screenshots.gallery ?? [];
+    const homeLabels = home as Record<string, unknown>;
     const first = docs[language]?.[0] ?? null;
-
-    // A project may list its platform cards in the config or, as the older sites do, in the labels.
-    const platforms = site.platforms.length > 0 ? site.platforms : (home.platforms ?? []);
-
-    // The project's own glyphs for the cards and actions, when `theme/index.mjs` supplies them.
-    const icons = themeModule.icons ?? {};
-    const featureIcons = icons.features ?? [];
-    const platformIcons = icons.platforms ?? [];
-    const actionIcons = icons.actions ?? {};
-    const pickAction = (glyph: typeof actionIcons.download, fallback: typeof actionIcons.download) =>
-        glyph === null ? null : glyph ?? fallback;
-    const DownloadAction = pickAction(actionIcons.download, DownloadIcon);
-    const DocumentationAction = pickAction(actionIcons.documentation, BookIcon);
-    const InstallScriptAction = pickAction(actionIcons.installScript, null);
-    const RepositoryAction = pickAction(actionIcons.repository, GitHubIcon);
+    const actionIcons = themeModule.icons?.actions ?? {};
 
     // `scriptInstall` may name a page of the site ("scripts", "#/scripts") or be a plain address.
     const named = site.scriptInstall?.replace(/^#\/?/, "") ?? "";
@@ -83,7 +85,151 @@ export function HomePage() {
         ? (site.pages.some((page) => page.key === named)
             ? withBase(pagePath(language, named))
             : site.scriptInstall)
-        : null;
+        : undefined;
+
+    const defaults: Record<string, HomeAction> = {
+        download: {
+            key: "download",
+            label: typeof homeLabels.download === "string" ? homeLabels.download : undefined,
+            href: site.releases,
+            icon: "download",
+            variant: "primary",
+            target: "_blank",
+        },
+        documentation: first ? {
+            key: "documentation",
+            label: typeof homeLabels.documentation === "string" ? homeLabels.documentation : undefined,
+            href: withBase(docPath(language, first.section, first.slug)),
+            icon: "book",
+        } : {},
+        installScript: scriptHref ? {
+            key: "installScript",
+            label: typeof homeLabels.installScript === "string" ? homeLabels.installScript : undefined,
+            href: scriptHref,
+            icon: null,
+            target: "_self",
+        } : {},
+        repository: site.repository ? {
+            key: "repository",
+            label: "GitHub",
+            href: site.repository,
+            icon: "github",
+            target: "_blank",
+        } : {},
+    };
+
+    const entries: HomeAction[] = site.homeActions ?? defaultActionKeys.map((key) => ({key}));
+    const resolved: ResolvedHomeAction[] = [];
+
+    entries.forEach((entry, index) => {
+        if (!entry || entry.hidden) return;
+
+        const base = entry.key ? defaults[entry.key] : undefined;
+        const key = entry.key ?? entry.label ?? `action-${index}`;
+        const homeLabel = entry.key && typeof homeLabels[entry.key] === "string"
+            ? homeLabels[entry.key] as string
+            : undefined;
+        const label = entry.label
+            ?? homeLabel
+            ?? base?.label
+            ?? defaultLabels[key]
+            ?? (key in defaults ? undefined : entry.key);
+        const href = entry.href !== undefined
+            ? resolveHref(entry.href)
+            : entry.page !== undefined
+                ? withBase(pagePath(language, entry.page))
+                : base?.href;
+
+        if (href === undefined || !label) return;
+
+        const external = isExternalHref(href);
+        const target = entry.target ?? base?.target ?? (external ? "_blank" : undefined);
+        const variant = entry.variant ?? base?.variant ?? "default";
+
+        let icon: React.ComponentType<GlyphProps> | null = null;
+        const customForKey = entry.key !== undefined && Object.prototype.hasOwnProperty.call(actionIcons, entry.key);
+
+        if (entry.icon !== undefined) {
+            if (entry.icon !== null && entry.icon !== "") {
+                const custom = actionIcons[entry.icon];
+                icon = custom !== undefined ? custom : glyphs[entry.icon] ?? null;
+            }
+        } else if (customForKey) {
+            icon = actionIcons[entry.key!] ?? null;
+        } else if (base?.icon === null || base?.icon === "") {
+            icon = null;
+        } else {
+            const name = base?.icon ?? entry.key;
+            icon = name ? glyphs[name] ?? null : null;
+        }
+
+        resolved.push({key, label, href, target, variant, icon});
+    });
+
+    return resolved;
+}
+
+export interface HomeActionsProps {
+    /** Use these actions instead of the site's configured row. */
+    actions?: ResolvedHomeAction[];
+    className?: string;
+}
+
+/** The hero action row, also usable on a project's own landing page. */
+export function HomeActions({actions, className}: HomeActionsProps = {}) {
+    const configured = useHomeActions();
+    const list = actions ?? configured;
+
+    if (list.length === 0) return null;
+
+    return (
+        <div className={className ? `pr-hero__actions ${className}` : "pr-hero__actions"}>
+            {list.map((action, index) => {
+                const Glyph = action.icon;
+                const content = (
+                    <>
+                        {Glyph && <Glyph size={16}/>}
+                        {action.label}
+                    </>
+                );
+                const buttonClass = action.variant === "primary" ? "pr-button pr-button--primary" : "pr-button";
+                const key = `${action.key}-${index}`;
+
+                if (isExternalHref(action.href) || action.target === "_blank" || action.href.startsWith("#")) {
+                    return (
+                        <a className={buttonClass} href={action.href} key={key} target={action.target}
+                           rel={action.target === "_blank" ? "noreferrer" : undefined}>
+                            {content}
+                        </a>
+                    );
+                }
+
+                return (
+                    <Link className={buttonClass} href={action.href} key={key} target={action.target}>
+                        {content}
+                    </Link>
+                );
+            })}
+        </div>
+    );
+}
+
+export function HomePage() {
+    const site = useSite();
+    const copy = useCopy();
+    const {language} = useLanguage();
+    const written = useHome();
+    const home = (copy.home ?? {}) as HomeLabels;
+    const gallery = site.screenshots.gallery ?? [];
+    const slots = themeModule.slots ?? {};
+
+    // A project may list its platform cards in the config or, as the older sites do, in the labels.
+    const platforms = site.platforms.length > 0 ? site.platforms : (home.platforms ?? []);
+
+    // The project's own glyphs for the feature and platform cards, when `theme/index.mjs` supplies them.
+    const icons = themeModule.icons ?? {};
+    const featureIcons = icons.features ?? [];
+    const platformIcons = icons.platforms ?? [];
 
     // Read after hydration: the server does not know which system the reader is on.
     const [platform, setPlatform] = useState<Platform>("other");
@@ -93,40 +239,26 @@ export function HomePage() {
     // template draws it. `theme.home` replaces it at the route level, so a custom landing can wrap
     // this component without recursing back into itself.
     if (written) {
-        return <article className="pr-home pr-doc__body pr-home--written"
-                        dangerouslySetInnerHTML={{__html: written.html}}/>;
+        return (
+            <>
+                {slots.homeStart && <slots.homeStart language={language}/>}
+                <article className="pr-home pr-doc__body pr-home--written"
+                         dangerouslySetInnerHTML={{__html: written.html}}/>
+                {slots.homeEnd && <slots.homeEnd language={language}/>}
+            </>
+        );
     }
 
     return (
         <div className="pr-home">
+            {slots.homeStart && <slots.homeStart language={language}/>}
             <section className="pr-hero">
                 {site.icon &&
                     <img className="pr-hero__icon" src={`${site.base}${site.icon.replace(/^\.?\//, "")}`} alt=""/>}
                 <h1>{site.name}</h1>
                 <p className="pr-hero__tagline">{home.tagline ?? site.tagline}</p>
 
-                <div className="pr-hero__actions">
-                    <a className="pr-button pr-button--primary" href={site.releases} target="_blank" rel="noreferrer">
-                        {DownloadAction && <DownloadAction size={16}/>}{home.download ?? "Download"}
-                    </a>
-                    {first && (
-                        <Link className="pr-button" href={withBase(docPath(language, first.section, first.slug))}>
-                            {DocumentationAction && <DocumentationAction size={16}/>}
-                            {home.documentation ?? "Documentation"}
-                        </Link>
-                    )}
-                    {scriptHref && home.installScript && (
-                        <a className="pr-button" href={scriptHref}>
-                            {InstallScriptAction && <InstallScriptAction size={16}/>}
-                            {home.installScript}
-                        </a>
-                    )}
-                    {site.repository && (
-                        <a className="pr-button" href={site.repository} target="_blank" rel="noreferrer">
-                            {RepositoryAction && <RepositoryAction size={16}/>}GitHub
-                        </a>
-                    )}
-                </div>
+                <HomeActions/>
             </section>
 
             {site.screenshots.main && (
@@ -249,6 +381,7 @@ export function HomePage() {
                     </aside>
                 </section>
             )}
+            {slots.homeEnd && <slots.homeEnd language={language}/>}
         </div>
     );
 }
