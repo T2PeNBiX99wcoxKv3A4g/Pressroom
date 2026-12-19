@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.9..v0.3.0) - 2026-12-19
+
+### ⛰️  Features
+
+- Make home actions configurable and composable - ([45f0f9d](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/45f0f9dde11697bdd8f3fb22c69fbbc5c7519d62))
+- Expand theme glyph and home extension hooks - ([0231df0](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/0231df035129d268190d7b2539784a7839f2b501))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([197820d](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/commit/197820d6e3c56340b3e62f0dd8906d3bb4941877))
+
+
 ## [0.2.9](https://github.com/T2PeNBiX99wcoxKv3A4g/Pressroom/compare/v0.2.8..v0.2.9) - 2026-12-18
 
 ### 🐛 Bug Fixes
