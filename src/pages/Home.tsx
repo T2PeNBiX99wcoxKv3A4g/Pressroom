@@ -65,10 +65,17 @@ export function HomePage() {
     // A project may list its platform cards in the config or, as the older sites do, in the labels.
     const platforms = site.platforms.length > 0 ? site.platforms : (home.platforms ?? []);
 
-    // The project's own glyphs for the feature and platform cards, when `theme/index.mjs` supplies them.
+    // The project's own glyphs for the cards and actions, when `theme/index.mjs` supplies them.
     const icons = themeModule.icons ?? {};
     const featureIcons = icons.features ?? [];
     const platformIcons = icons.platforms ?? [];
+    const actionIcons = icons.actions ?? {};
+    const pickAction = (glyph: typeof actionIcons.download, fallback: typeof actionIcons.download) =>
+        glyph === null ? null : glyph ?? fallback;
+    const DownloadAction = pickAction(actionIcons.download, DownloadIcon);
+    const DocumentationAction = pickAction(actionIcons.documentation, BookIcon);
+    const InstallScriptAction = pickAction(actionIcons.installScript, null);
+    const RepositoryAction = pickAction(actionIcons.repository, GitHubIcon);
 
     // `scriptInstall` may name a page of the site ("scripts", "#/scripts") or be a plain address.
     const named = site.scriptInstall?.replace(/^#\/?/, "") ?? "";
@@ -82,11 +89,9 @@ export function HomePage() {
     const [platform, setPlatform] = useState<Platform>("other");
     useEffect(() => setPlatform(detectPlatform()), []);
 
-    // A project may replace the landing page outright, or write it as `index.md`; without either the
-    // theme draws it. The order is deliberate: a component beats a file beats the template.
-    const Landing = themeModule.home;
-    if (Landing) return <Landing language={language}/>;
-
+    // A language may write its own landing page as `<language>/index.md`; without one this built-in
+    // template draws it. `theme.home` replaces it at the route level, so a custom landing can wrap
+    // this component without recursing back into itself.
     if (written) {
         return <article className="pr-home pr-doc__body pr-home--written"
                         dangerouslySetInnerHTML={{__html: written.html}}/>;
@@ -102,21 +107,23 @@ export function HomePage() {
 
                 <div className="pr-hero__actions">
                     <a className="pr-button pr-button--primary" href={site.releases} target="_blank" rel="noreferrer">
-                        <DownloadIcon/>{home.download ?? "Download"}
+                        {DownloadAction && <DownloadAction size={16}/>}{home.download ?? "Download"}
                     </a>
                     {first && (
                         <Link className="pr-button" href={withBase(docPath(language, first.section, first.slug))}>
-                            <BookIcon/>{home.documentation ?? "Documentation"}
+                            {DocumentationAction && <DocumentationAction size={16}/>}
+                            {home.documentation ?? "Documentation"}
                         </Link>
                     )}
                     {scriptHref && home.installScript && (
                         <a className="pr-button" href={scriptHref}>
+                            {InstallScriptAction && <InstallScriptAction size={16}/>}
                             {home.installScript}
                         </a>
                     )}
                     {site.repository && (
                         <a className="pr-button" href={site.repository} target="_blank" rel="noreferrer">
-                            <GitHubIcon/>GitHub
+                            {RepositoryAction && <RepositoryAction size={16}/>}GitHub
                         </a>
                     )}
                 </div>

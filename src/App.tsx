@@ -13,10 +13,12 @@ import {Header as BuiltInHeader} from "./components/Header";
 function Page() {
     const {route} = useRouter();
     const Missing = themeModule.slots?.notFound ?? NotFound;
+    const Landing = themeModule.home;
 
     if (route.kind === "doc") return <Doc key={`${route.language}/${route.slug}`}/>;
     if (route.kind === "page") return <CustomPage key={`${route.language}/${route.key}`}/>;
-    if (route.kind === "home") return <HomePage/>;
+    if (route.kind === "home")
+        return Landing ? <Landing key={route.language} language={route.language}/> : <HomePage/>;
 
     return <Missing/>;
 }

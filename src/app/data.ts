@@ -112,10 +112,25 @@ export interface ThemeModule {
     pages?: Record<string, React.ComponentType<{ language: string }>>;
     /** Replaces the landing page entirely, ahead of a written `index.md`. */
     home?: React.ComponentType<{ language: string }>;
-    /** Glyphs for the home page's cards, in the order the copy lists them. */
+    /** Glyphs for the home page's cards, hero actions and header navigation. */
     icons?: {
         features?: React.ComponentType<{ size?: number }>[];
         platforms?: React.ComponentType<{ size?: number }>[];
+        /**
+         * Named hero-action glyphs. `null` hides the mark; a missing entry keeps the built-in one
+         * (the install-script action starts without a mark).
+         */
+        actions?: {
+            download?: React.ComponentType<{ size?: number }> | null;
+            documentation?: React.ComponentType<{ size?: number }> | null;
+            installScript?: React.ComponentType<{ size?: number }> | null;
+            repository?: React.ComponentType<{ size?: number }> | null;
+        };
+        /**
+         * Named header glyphs: `home`, `docs`, `github`, and the key of any page or extra-nav entry.
+         * `null` leaves the mark out; a missing entry keeps the built-in one.
+         */
+        nav?: Record<string, React.ComponentType<{ size?: number }> | null>;
     };
     /**
      * The shell, piece by piece. Anything left out stays the framework's own; anything given replaces

@@ -67,6 +67,14 @@ export function Header() {
     const nav = (copy.nav ?? {}) as Record<string, string>;
     const theme = (copy.theme ?? {}) as Record<string, string>;
     const first = docs[language]?.[0] ?? null;
+    const navIcons = themeModule.icons?.nav ?? {};
+    const glyph = (key: string, fallback: React.ComponentType | null) => {
+        const custom = navIcons[key];
+        if (custom === null) return null;
+
+        const Glyph = custom ?? fallback;
+        return Glyph ? <Glyph/> : null;
+    };
 
     // The keyboard shortcut the button advertises; Ctrl+Cmd+K opens it from anywhere on the page.
     useEffect(() => {
@@ -134,13 +142,13 @@ export function Header() {
                 <nav className={menu ? "pr-nav is-open" : "pr-nav"}>
                     <Link className={route.kind === "home" ? "pr-nav__link is-active" : "pr-nav__link"}
                           href={withBase(homePath(language))}>
-                        <HomeIcon/>{nav.home ?? "Home"}
+                        {glyph("home", HomeIcon)}{nav.home ?? "Home"}
                     </Link>
 
                     {first && (
                         <Link className={route.kind === "doc" ? "pr-nav__link is-active" : "pr-nav__link"}
                               href={withBase(docPath(language, first.section, first.slug))}>
-                            <BookIcon/>{nav.docs ?? "Documentation"}
+                            {glyph("docs", BookIcon)}{nav.docs ?? "Documentation"}
                         </Link>
                     )}
 
@@ -150,19 +158,19 @@ export function Header() {
                             href={withBase(pagePath(language, entry.key))}
                             key={entry.key}
                         >
-                            <CodeIcon/>{nav[entry.key] ?? entry.key}
+                            {glyph(entry.key, CodeIcon)}{nav[entry.key] ?? entry.key}
                         </Link>
                     ))}
 
                     {site.extraNav.map((entry) => (
                         <a className="pr-nav__link" href={entry.href} key={entry.key} target="_blank" rel="noreferrer">
-                            <CodeIcon/>{nav[entry.key] ?? entry.key}
+                            {glyph(entry.key, CodeIcon)}{nav[entry.key] ?? entry.key}
                         </a>
                     ))}
 
                     {site.repository && (
                         <a className="pr-nav__link" href={site.repository} target="_blank" rel="noreferrer">
-                            <GitHubIcon/>GitHub
+                            {glyph("github", GitHubIcon)}GitHub
                         </a>
                     )}
 

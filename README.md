@@ -187,7 +187,7 @@ docs/.pressroom/dist/assets/*                        content-hashed JavaScript a
 | `screenshots` | `{}` | `{main, popup, gallery: [{src, alt}]}` for the home page |
 | `platforms` | `[]` | `{name, note}` cards in the install panel |
 | `socialLinks` | `[]` | `{label, href}` in the footer |
-| `scriptInstall` | — | An extra home-page action: an address, or the key of one of your pages |
+| `scriptInstall` | — | An extra home-page action: an address, or the key of one of your pages; its glyph can be overridden with `icons.actions.installScript` in `theme/index.mjs` |
 | `data` | `{}` | Anything a custom page needs; the config computes it, `useSiteData` reads it |
 | `credits` | `null` | `{url, text}` in the footer; `creditsUrl` alone works too, with the sentence in the labels |
 | `head` | `[]` | Extra tags, as `["meta", {name, content}]` |
@@ -260,7 +260,7 @@ export default {
     pages: {downloads: Downloads},
     // Replaces the landing page ahead of a written index.md.
     home: MyLanding,
-    // Glyphs for the feature and platform cards, in the order the labels list them.
+    // Glyphs for the cards, and optional overrides for the home action buttons.
     icons,
     // Wraps the whole site.
     Layout: ({children}) => <div className="my-site">{children}</div>,
@@ -274,6 +274,27 @@ export default {
     css: ["/extra.css"],
 };
 ```
+
+`icons` may also override the header and landing-page marks, each as a React component taking an
+optional `size` prop:
+
+```tsx
+// docs/.pressroom/theme/icons.tsx
+import {MyInstallGlyph} from "./MyInstallGlyph";
+
+export const icons = {
+    features: [/* ... */],
+    platforms: [/* ... */],
+    // download, documentation, installScript, repository; the install-script action starts with none.
+    actions: {installScript: MyInstallGlyph},
+    // home, docs, github, and the key of any page or extraNav entry.
+    nav: {scripts: MyScriptGlyph},
+};
+```
+
+`null` hides a mark, and a key left out keeps the framework's built-in glyph. A custom `theme.home`
+component can wrap the built-in `HomePage` exported from the client entry, so a landing page can add
+a banner above or below the standard hero without rebuilding it and without recursing.
 
 `index.mjs` is a `.mjs` file, so a component with JSX lives beside it in a `.tsx` and is imported,
 as `Downloads.tsx` and `icons.tsx` are above.
