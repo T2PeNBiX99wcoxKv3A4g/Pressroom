@@ -59,11 +59,11 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "^6.3.1",
-    "marked": "^18.4.1",
-    "sass": "^1.109.0",
+    "marked": "^18.4.2",
+    "sass": "^2.1.0",
     "sharp": "^0.35.6",
     "shiki": "^4.6.1",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   },
   "peerDependencies": {
     "react": "^19",
